@@ -166,6 +166,7 @@ def main():
     ax.text(0.25, 0.13, "Uptake bars are shares of each box's uptake, drawn at the 16 % Mehler-like share where the Rice frame "
             "meets air at the measured flux.", va="center", fontsize=8.5, color=INK2)
 
+    OUT.mkdir(exist_ok=True)
     fig.savefig(OUT / "schematic.png", dpi=200, facecolor="white", bbox_inches=None)
     plt.close(fig)
 

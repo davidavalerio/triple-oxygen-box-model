@@ -12,7 +12,7 @@ Reproduction and update of the box model in David Valerio's 2021 Rice M.S. thesi
 
 ## Running
 
-`uv sync`, then `uv run pytest` (reproduction tests, about a minute), `uv run python -m o2box.steps`, `uv run python -m o2box.uncertainty 200 second_round`, `updated` or `thesis` (under a minute each on the mini) and `uv run python -m o2box.figures`. The Fortran comparison needs gfortran (Homebrew `gcc`) and runs in the legacy environment, as its docstring shows.
+`uv sync`, then `uv run pytest` (reproduction tests, about a minute), `uv run python -m o2box.steps`, `uv run python -m o2box.uncertainty 200 second_round`, `updated` or `thesis` (under a minute each on the mini) `uv run python -m o2box.figures` and `uv run python -m o2box.schematic`. The Fortran comparison needs gfortran (Homebrew `gcc`) and runs in the legacy environment, as its docstring shows.
 
 ## Rules
 
