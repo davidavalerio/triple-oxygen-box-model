@@ -28,7 +28,7 @@ class BudgetInputs:
     # O2 evolved per net C3 carbon fixed. "atp": the thesis's form, von Caemmerer and
     # Farquhar's ATP-limited electron transport over 4 e- per O2, which books the
     # extra electrons for ATP as photorespiration. "c2": the O2 stoichiometry of the
-    # C2 cycle, (Vc + Vo) / (Vc - Vo / 2), so that uptake by photorespiration is 1.5 Vo.
+    # C2 cycle, uptake by photorespiration of 1.5 Vo per Vc - Vo / 2 of net carbon.
     photorespiration: str = "atp"
 
 
@@ -46,14 +46,16 @@ def budget(f_mrm: float, b: BudgetInputs = BudgetInputs(), definition: str = "of
     ci = b.co2_ppm * b.pi_pa
     if b.photorespiration == "atp":
         drpr = (4.5 / 4) * (ci + (7 / 3) * b.gamma_star) / (ci - b.gamma_star)
+        c3 = b.fc_t * b.pq * b.f_c3 * drpr
+        pr = c3 - c3 / drpr
     elif b.photorespiration == "c2":
-        drpr = (ci + 2 * b.gamma_star) / (ci - b.gamma_star)
+        # the photosynthetic quotient belongs to the carbon fixed, not to 1.5 Vo
+        pr = b.fc_t * b.f_c3 * 3 * b.gamma_star / (ci - b.gamma_star)
+        c3 = b.fc_t * b.f_c3 * b.pq + pr
     else:
         raise ValueError(b.photorespiration)
     c4 = b.fc_t * b.pq * b.f_c4
-    c3 = b.fc_t * b.pq * b.f_c3 * drpr
     mrt = (c3 + c4) * (1 / (1 - b.f_mrt) - 1)
-    pr = c3 - c3 / drpr
     gop_t = c3 + c4 + mrt
     base_m = b.fc_m / b.c14_gop
     if definition == "of_total":

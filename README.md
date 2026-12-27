@@ -48,26 +48,26 @@ The corrections came in two rounds in December 2026. The first is the rebuild; t
 | **Second Round** | | | | |
 | Mehler-like uptake inside measured production | −0.367 | 63 % | −0.443 | 85 % |
 | Net flux; measured CO₂–water exponent | −0.377 | 56 % | −0.454 | 77 % |
-| Photorespiration stoichiometry | −0.381 | 48 % | −0.457 | 66 % |
-| O(¹D) correction | −0.381 | 48 % | −0.457 | 66 % |
-| Ar-free respiration θ | −0.386 | 44 % | −0.457 | 66 % |
-| Source water and humidity: **all corrections, today's flux** | **−0.416** | **16 %** | **−0.487** | **29 %** |
-| **All corrections, flux scaled to the model's CO₂** | **−0.364** | **70 %** | **−0.435** | **not reached** |
+| Photorespiration stoichiometry | −0.382 | 47 % | −0.458 | 64 % |
+| O(¹D) correction | −0.382 | 47 % | −0.458 | 64 % |
+| Ar-free respiration θ | −0.387 | 43 % | −0.458 | 64 % |
+| Source water and humidity: **all corrections, today's flux** | **−0.417** | **16 %** | **−0.488** | **28 %** |
+| **All corrections, flux scaled to the model's CO₂** | **−0.363** | **69 %** | **−0.434** | **not reached by 95 %** |
 
 ![Modeled Δ′¹⁷O of tropospheric O₂ against Mehler-like uptake, first and second rounds](outputs/second_round.png)
 
-**The thesis's 40–50 % is no longer supported, and the model cannot supply a replacement.** The thesis gave Mehler-like uptake too large an isotope effect, and much of the gap it was filling comes from plant source water, which the model had left out. With everything corrected and today's stratospheric flux, the model with no Mehler-like uptake at all is 0.016 ‰ from Ar-free air, inside the uncertainty of the inputs.
+**The thesis's 40–50 % is no longer supported, and the model cannot supply a replacement.** The thesis gave Mehler-like uptake too large an isotope effect, and much of the gap it was filling comes from plant source water, which the model had left out. With everything corrected and today's stratospheric flux, the model with no Mehler-like uptake at all is 0.015 ‰ from Ar-free air, inside the uncertainty of the inputs.
 
-**The largest open question is the stratospheric flux.** The measured flux belongs to today's air at about 400 ppm CO₂. The model's atmosphere has 267 ppm, the flux is expected to scale with CO₂ (Blunier et al. 2012), and O₂ takes over a thousand years to turn over, so air may still mostly record the lower flux. Scaled that way (2.85 × 10¹⁵, arithmetic made here and not a published value), a gap of 0.068 ‰ remains. This one choice moves the Mehler-like share needed from 16 % to 70 %.
+**The largest open question is the stratospheric flux.** The measured flux belongs to today's air at about 400 ppm CO₂. The model's atmosphere has 267 ppm, the flux is expected to scale with CO₂ (Blunier et al. 2012), and O₂ takes over a thousand years to turn over, so air may still mostly record the lower flux. Scaled that way (2.85 × 10¹⁵, arithmetic made here and not a published value), a gap of 0.069 ‰ remains. This one choice moves the Mehler-like share needed in the Rice frame from 16 % to 69 %.
 
 Over 200 draws of the uncertain inputs (`outputs/uncertainty-second_round.json`), 5th–50th–95th percentiles:
 
 | | Today's Flux, Rice | Today's Flux, Hebrew | Scaled Flux, Rice | Scaled Flux, Hebrew |
 |---|---:|---:|---:|---:|
-| Model minus air with no Mehler-like uptake (‰) | −0.026, 0.020, 0.057 | −0.049, −0.006, 0.038 | 0.027, 0.067, 0.102 | 0.002, 0.043, 0.082 |
-| Draws already at or below air with none | 27 % | 59 % | 0 % | 5 % |
-| Draws that never reach air | 2 % | 4 % | 20 % | 23 % |
-| Share needed, in the draws that cross air | 5, 30, 59 % | 2, 24, 70 % | 25, 65, 91 % | 12, 56, 90 % |
+| Model minus air with no Mehler-like uptake (‰) | −0.026, 0.020, 0.057 | −0.050, −0.007, 0.038 | 0.027, 0.068, 0.103 | 0.002, 0.044, 0.083 |
+| Draws already at or below air with none | 28 % | 60 % | 0 % | 5 % |
+| Draws that do not reach air by a 95 % share | 2 % | 4 % | 19 % | 23 % |
+| Share needed, in the draws that cross air | 5, 30, 58 % | 3, 24, 67 % | 26, 64, 91 % | 11, 56, 89 % |
 
 Hebrew air is drawn between that laboratory's two values, −0.453 and −0.507 ‰. The marine photosynthetic enrichment, ¹⁴C production, the CO₂–water exponent, and the δ¹⁸O of air are held fixed.
 

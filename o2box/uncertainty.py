@@ -5,7 +5,7 @@ stratosphere-to-troposphere D17 flux and the two air measurements together, then
 finds the marine Mehler-like fraction f at which each frame meets its own air
 value: the first crossing on a grid of f, refined by bisection. In the corrected
 formulation every point holds the measured d18O of air and the sampled
-stratospheric flux. A draw that never meets air is classed "below throughout"
+stratospheric flux. A draw that does not meet air by a share of 95 % is classed "below throughout"
 or "above throughout"; whether the curve starts below air is recorded apart.
 
 The variants "2021", "pinned" and "literal" are the first round; "2021" is the
@@ -167,11 +167,15 @@ def _solve(args):
             res.update(cls="met", f=f)
             return res
     finite = [x for x in g if np.isfinite(x)]
+    if len(finite) < len(g):
+        res.update(cls="incomplete", f=None)  # no crossing found, and part of the curve is missing
+        return res
     res.update(cls="below throughout" if finite and max(finite) <= 0 else "above throughout", f=None)
     return res
 
 
-CLASSES = ("met", "below throughout", "above throughout", "calibration fails at crossing")
+CLASSES = ("met", "below throughout", "above throughout", "calibration fails at crossing",
+           "incomplete")
 
 
 def main(n=200, inputs="thesis", seed=2021):
@@ -211,7 +215,7 @@ def main(n=200, inputs="thesis", seed=2021):
 
 def _round(x):
     if isinstance(x, float):
-        return round(x, 5)
+        return round(x, 5) if np.isfinite(x) else None
     if isinstance(x, dict):
         return {k: _round(v) for k, v in x.items()}
     if isinstance(x, list):

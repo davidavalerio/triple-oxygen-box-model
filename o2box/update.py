@@ -66,9 +66,10 @@ class Inputs:
     net_flux: bool = False      # hold flux_target as a net flux (as measured), not one-way
     theta_co2_h2o: float | None = None   # CO2-water exponent; None is the reference slope
     # Source water of land plants: (d18O of precipitation, its 17O excess), permil,
-    # or None for ocean water; and the exponent from there to leaf water.
+    # or None for ocean water; and the exponent from there to leaf water, None for
+    # the chemistry's theta_evap.
     source_water: tuple | None = None
-    theta_transp: float = 0.5154
+    theta_transp: float | None = None
 
 
 def theta_transpiration(h: float) -> float:
@@ -140,11 +141,12 @@ def corrected_params(f_mrm: float, frame: str, chem: Params, inp: Inputs = Input
     fl = budget(f_mrm, inp.budget, inp.mehler)
     marine = fl["marine"]
     gop_t, gop = fl["gop_t"], fl["gop"]
+    theta = chem.theta_evap if inp.theta_transp is None else inp.theta_transp
     if inp.source_water is None:
-        leaf = Source(isoevap, inp.theta_transp)
+        leaf = Source(isoevap, theta)
     else:
         d18, xs = inp.source_water
-        leaf = Source(isoevap, inp.theta_transp, 1 + d18 / 1000, xs)
+        leaf = Source(isoevap, theta, 1 + d18 / 1000, xs)
     return replace(
         chem,
         theta_co2_h2o=inp.theta_co2_h2o,

@@ -184,10 +184,9 @@ def test_source_water_against_separate_runs():
     the model (December 10, 2026), in the Rice frame at zero Mehler-like uptake."""
     chem = corrected_chemistry(thesis.params(thesis.THETA_TABLE3), "flux")
     base = Inputs(dark_eps="literal")
-    net = replace(base, net_flux=True, flux_target=FLUX_MODERN, theta_co2_h2o=0.5230,
-                  budget=BudgetInputs(photorespiration="c2"))
+    net = replace(base, net_flux=True, flux_target=FLUX_MODERN, theta_co2_h2o=0.5230)
     for inp, xs, want in ((base, None, -0.3667), (base, 0.0, -0.4382), (base, 0.040, -0.4096),
-                          (net, None, -0.3812), (net, 0.033, -0.4217)):
+                          (net, None, -0.3774), (net, 0.033, -0.4200)):
         inp = replace(inp, source_water=None if xs is None else (-7.9, xs))
         assert abs(run_corrected(0.0, "RU", chem, inp)["D17_O2t"] - want) < 1e-4, (xs, want)
 
@@ -216,6 +215,7 @@ def test_budget_closes(definition):
     fl = budget(0.4, b, definition)
     assert sum(fl["terrestrial"].values()) == pytest.approx(fl["gop_t"])
     assert sum(fl["marine"].values()) == pytest.approx(fl["gop_m"])
+    assert fl["terrestrial"]["PR"] == pytest.approx(4.676e15, rel=1e-3)  # 1.5 Vo
     if definition == "within":
         assert fl["gop_m"] == pytest.approx(b.fc_m / b.c14_gop)
         assert fl["marine"]["MRm"] == pytest.approx(0.4 * fl["gop_m"])
