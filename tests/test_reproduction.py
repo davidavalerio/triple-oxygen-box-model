@@ -11,7 +11,10 @@ import numpy as np
 import pytest
 
 from o2box import thesis
-from o2box.model import Model, Params, Pathway, diagnostics, run
+from o2box.budget import BudgetInputs, budget
+from o2box.model import Model, Params, Pathway, diagnostics, run, run_steady
+from o2box.update import (FLUX_MODERN, SECOND_ROUND, Inputs, corrected_chemistry, corrected_params,
+                          run_corrected)
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 REF = json.loads((ROOT / "reference" / "thesis.json").read_text())
@@ -121,13 +124,24 @@ NO_FRACTIONATION = dict(kmif=1.0, theta_evap=0.528, isoevap=1.0, alpha_co2_h2o=1
 
 
 def test_conservation_corrected_chemistry():
-    """No fractionating process anywhere: every Delta'17O must be zero. O(1D) is
-    left out: as the only one-atom species made from ozone, its isotopologue ratio
-    is offset by -2R from its atom ratio by definition (about -4.8 permil in delta)."""
+    """No fractionating process anywhere: every Delta'17O must be zero. O(1D) itself
+    is left out: the network has no ozone with two heavy atoms, which leaves O(1D)
+    4.8 permil low in both isotopes. With the first round's two fixes that stays
+    under 0.01 permil elsewhere only at the thesis's transport factor of 0.027."""
     d = run(replace(Params(), co2_two_oxygens=True, o3_o1d_heavy_full=True, **NO_FRACTIONATION))
     for k, v in d.items():
         if k.startswith("D17") and k != "D17_O1Ds":
             assert abs(v) < 0.01, (k, v)
+
+
+def test_conservation_at_tuned_transport_factor():
+    """At the corrected chemistry's transport factor (about 0.3) the O(1D) offset puts
+    -0.07 permil into stratospheric CO2 unless o1d_truncation corrects for it."""
+    p = replace(Params(), co2_two_oxygens=True, o3_o1d_heavy_full=True, tnf=0.3, **NO_FRACTIONATION)
+    assert run(p)["D17_CO2s"] < -0.05
+    for k, v in run(replace(p, o1d_truncation=True)).items():
+        if k.startswith("D17") and k != "D17_O1Ds":
+            assert abs(v) < 0.001, (k, v)
 
 
 def test_conservation_fails_for_2021_chemistry():
@@ -148,3 +162,60 @@ def test_steady_state_reached():
     for k in ("D17_O2t", "d18_O2t", "D17_CO2s", "D17_O3s"):
         assert abs(a[k] - b[k]) < 1e-5, k
         assert abs(b[k] - c[k]) < 1e-5, k
+
+
+# The second round of corrections
+
+@lru_cache(maxsize=None)
+def second_round_chemistry():
+    return corrected_chemistry(thesis.params(thesis.THETA_TABLE3), "flux", truncation=True)
+
+
+def test_steady_solver_matches_integration():
+    chem = second_round_chemistry()
+    for p in (Params(), chem, corrected_params(0.8, "HU", chem, Inputs(dark_eps="literal"), 1.04)):
+        a, b = run(p), run_steady(p)
+        for k in a:
+            assert abs(a[k] - b[k]) < 1e-6 * max(1, abs(a[k])), k
+
+
+def test_source_water_against_separate_runs():
+    """The two-step leaf water against runs made with separate code before it was in
+    the model (December 10, 2026), in the Rice frame at zero Mehler-like uptake."""
+    chem = corrected_chemistry(thesis.params(thesis.THETA_TABLE3), "flux")
+    base = Inputs(dark_eps="literal")
+    net = replace(base, net_flux=True, flux_target=FLUX_MODERN, theta_co2_h2o=0.5230)
+    for inp, xs, want in ((base, None, -0.3667), (base, 0.0, -0.4382), (base, 0.040, -0.4096),
+                          (net, None, -0.3774), (net, 0.033, -0.4200)):
+        inp = replace(inp, source_water=None if xs is None else (-7.9, xs))
+        assert abs(run_corrected(0.0, "RU", chem, inp)["D17_O2t"] - want) < 1e-4, (xs, want)
+
+
+def test_leaf_water_may_fall_below_ocean_water():
+    """Holding each box's bulk 18-epsilon at a 70 % Mehler-like share needs leaf water
+    just below ocean water; the first round's solver stopped there and called it a
+    failure to calibrate."""
+    chem = corrected_chemistry(thesis.params(thesis.THETA_TABLE3), "flux")
+    out = run_corrected(0.70, "RU", chem, Inputs())
+    assert -1.2 < out["leaf_water_permil"] < -0.6 and abs(out["D17_O2t"] + 0.328) < 5e-4
+
+
+def test_calibrations_held():
+    chem = second_round_chemistry()
+    for f in (0.0, 0.5, 0.9):
+        out = run_corrected(f, "HU", chem, SECOND_ROUND)
+        assert abs(out["d18_O2t"] - SECOND_ROUND.d18_target) < 1e-3
+        assert abs(out["xJ_net"] / FLUX_MODERN - 1) < 5e-4
+
+
+@pytest.mark.parametrize("definition", ["of_total", "of_base", "within"])
+def test_budget_closes(definition):
+    """Uptake equals production in each box, and "within" leaves marine production alone."""
+    b = BudgetInputs(photorespiration="c2", f_doc=0.03)
+    fl = budget(0.4, b, definition)
+    assert sum(fl["terrestrial"].values()) == pytest.approx(fl["gop_t"])
+    assert sum(fl["marine"].values()) == pytest.approx(fl["gop_m"])
+    assert fl["terrestrial"]["PR"] == pytest.approx(4.676e15, rel=1e-3)  # 1.5 Vo
+    if definition == "within":
+        assert fl["gop_m"] == pytest.approx(b.fc_m / b.c14_gop)
+        assert fl["marine"]["MRm"] == pytest.approx(0.4 * fl["gop_m"])

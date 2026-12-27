@@ -53,9 +53,22 @@ class Source:
     enrich18: 18R(source) / 18R(VSMOW); theta: exponent giving the 17O enrichment.
     The 2021 formulation keeps the source at VSMOW (enrich18 = 1) and folds the
     leaf-water and photosynthetic enrichments into the uptake fractionation.
+
+    water18, water_xs: the water the enrichment starts from, when that is not
+    ocean water. Leaf water starts as precipitation, which lies on the meteoric
+    line (slope 0.528 from VSMOW, plus a 17O excess water_xs in permil); theta
+    then applies only from there to enrich18, which stays relative to VSMOW.
     """
     enrich18: float = 1.0
     theta: float = 0.528
+    water18: float = 1.0
+    water_xs: float = 0.0
+
+    @property
+    def enrich17(self) -> float:
+        w = np.log(self.water18)
+        return float(np.exp(0.528 * w + self.water_xs / 1000
+                            + self.theta * (np.log(self.enrich18) - w)))
 
 
 @dataclass(frozen=True)
@@ -78,7 +91,13 @@ class Params:
     alpha_co2_h2o: float = 1.041
     isoevap: float = 1.005      # leaf-water 18O enrichment applied to CO2 exchange
     theta_evap: float = 0.5154
-    theta_equil: float = 0.528  # reference slope, also CO2-H2O equilibrium
+    theta_equil: float = 0.528  # reference slope, and CO2-H2O equilibrium in 2021
+    # Measured CO2-H2O equilibrium exponent, when kept apart from the reference
+    # slope (0.5229 +- 0.0001 at 25 C, Barkan and Luz 2012); None uses theta_equil.
+    theta_co2_h2o: float | None = None
+    # Leaf water for CO2 exchange, when it is built from precipitation; None uses
+    # isoevap ** theta_evap.
+    leaf: Source | None = None
     turnover_t: float = 1.0     # yr, CO2 oxygen turnover vs terrestrial water
     turnover_m: float = 1.0     # yr, vs marine water
     # Stratosphere
@@ -99,6 +118,11 @@ class Params:
     # Q(1D) analogues, K25-K28) at half the rate of O3 + O(1D) -> O2 + O2, so heavy
     # ozone and heavy O(1D) are destroyed more slowly than light.
     o3_o1d_heavy_full: bool = False
+    # o1d_truncation: the network leaves out ozone with two heavy atoms, so its
+    # heavy O(1D) comes out low against light O(1D) by 1 + 2(17R + 18R), 4.8 permil
+    # in both isotopes, and CO2 picks that up. Young et al. (2014) share this. True
+    # raises the rate at which heavy O(1D) meets CO2 by the same factor.
+    o1d_truncation: bool = False
     # Reservoir sizes and initial state
     air_s: float = 1.8e19
     vol_s: float = 2.8e25
@@ -151,6 +175,8 @@ def rate_constants(p: Params) -> np.ndarray:
     K[47] = k47
     K[48], K[49], K[50], K[51] = k47 * b, k47 * (1 - b), k47 * b, k47 * (1 - b)
     K[52], K[53], K[54], K[55] = k47 * b, k47 * (1 - b), k47 * b, k47 * (1 - b)
+    if p.o1d_truncation:
+        K[[48, 49, 52, 53]] *= 1 + 2 * (R17_VSMOW + R18_VSMOW)
     return K
 
 
@@ -176,17 +202,18 @@ class Model:
         self.ut18, self.ut17 = _uptake_factors(p.uptake_t)
         self.um18, self.um17 = _uptake_factors(p.uptake_m)
         self.st18 = p.source_t.enrich18
-        self.st17 = p.source_t.enrich18 ** p.source_t.theta
+        self.st17 = p.source_t.enrich17
         self.sm18 = p.source_m.enrich18
-        self.sm17 = p.source_m.enrich18 ** p.source_m.theta
+        self.sm17 = p.source_m.enrich17
         # CO2-H2O exchange rate constants (legacy kr9-kr12)
-        a, ev, te, tv = p.alpha_co2_h2o, p.isoevap, p.theta_equil, p.theta_evap
+        a, ev, te, tv = p.alpha_co2_h2o, p.isoevap, p.theta_co2_h2o or p.theta_equil, p.theta_evap
+        leaf17 = ev ** tv if p.leaf is None else p.leaf.enrich17
         self.kr10t, self.kr10m = 1 / p.turnover_t, 1 / p.turnover_m
         n = 2 if p.co2_two_oxygens else 1
         self.kr9t = self.kr10t * a * ev * R18_VSMOW * n
         self.kr9m = self.kr10m * a * R18_VSMOW * n
         self.kr12t, self.kr12m = self.kr10t, self.kr10m
-        self.kr11t = self.kr12t * a ** te * ev ** tv * R17_VSMOW * n
+        self.kr11t = self.kr12t * a ** te * leaf17 * R17_VSMOW * n
         self.kr11m = self.kr12m * a ** te * R17_VSMOW * n
 
     def initial_state(self) -> np.ndarray:
@@ -308,6 +335,35 @@ class Model:
             return sol.y.T
         raise RuntimeError(f"integration failed: {info['message']} / {sol.message}")
 
+    def steady(self, y0, tol=1e-9, maxit=40):
+        """Steady state by Newton's method in the logarithms of the 21 free
+        species, from a nearby state y0; None if it does not converge. About ten
+        times faster than integrating, for the runs that calibrate at every point.
+        The model conserves total CO2, so one CO2 equation is replaced by that."""
+        co2 = [IDX[s] for s in ("CO2s", "COXs", "COQs", "CO2t", "COQt", "COXt")]
+        start, n = self.initial_state(), 21
+        total = start[co2].sum()
+
+        def f(v):
+            out = self.rhs(v)[:n]
+            out[IDX["CO2t"]] = v[co2].sum() - total
+            return out
+        y = np.array(y0, float)
+        y[n:] = start[n:]
+        for _ in range(maxit):
+            J = np.empty((n, n))
+            for j in range(n):  # complex-step derivative with respect to ln y[j]
+                v = y.astype(complex)
+                v[j] += 1e-30j * y[j]
+                J[:, j] = f(v).imag / 1e-30
+            scale = np.abs(J).max(axis=1)
+            step = np.linalg.solve(J / scale[:, None], -f(y) / scale)
+            if not np.all(np.isfinite(step)):
+                return None
+            y[:n] *= np.exp(np.clip(step, -2, 2))
+            if np.abs(step).max() < tol:
+                return y
+        return None
 
 
 def diagnostics(y, p: Params) -> dict:
@@ -333,12 +389,32 @@ def diagnostics(y, p: Params) -> dict:
     out["xCO2t"] = (v["CO2t"] + v["COXt"] + v["COQt"]) / air_t
     out["xCO2s"] = (v["CO2s"] + v["COXs"] + v["COQs"]) / p.air_s
     out["xO3s"] = (v["O3s"] + v["OOXs"] + v["OOQs"]) / p.air_s
+    # xJ is the one-way flux the 2021 code reports, stratosphere to troposphere.
+    # The measured flux is net: xJ_net also takes off what tropospheric CO2
+    # carries back up.
     out["xJ"] = out["xCO2s"] * out["D17_CO2s"] * p.air_s / (1 / p.k41)
+    out["xJ_net"] = out["xJ"] - out["xCO2t"] * out["D17_CO2t"] * air_t * p.k41 / 10
     return {k: float(val) for k, val in out.items()}
 
 
 def run(p: Params, t_end=1e6) -> dict:
     """Integrate to t_end and return the diagnostics at the end."""
     y = Model(p).integrate(t_end)[-1]
+    return diagnostics(y, p)
+
+
+_near = {}  # last steady state found, per isotope bookkeeping
+
+
+def run_steady(p: Params) -> dict:
+    """The same answer as run(p), solved directly for the steady state; falls
+    back to integrating when that does not converge."""
+    m, key = Model(p), (p.co2_two_oxygens, p.o3_o1d_heavy_full, p.o1d_truncation)
+    if key not in _near:
+        _near[key] = m.integrate()[-1]
+    y = m.steady(_near[key])
+    if y is None:
+        y = m.integrate()[-1]
+    _near[key] = y
     return diagnostics(y, p)
 

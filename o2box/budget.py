@@ -25,6 +25,11 @@ class BudgetInputs:
     fc_m: float = 4.04e15         # marine 14C production, mol C/yr
     c14_gop: float = 0.37         # 14C production / gross O2 production
     f_doc: float = 0.0            # DOC photo-oxidation share of marine uptake, displacing dark respiration
+    # O2 evolved per net C3 carbon fixed. "atp": the thesis's form, von Caemmerer and
+    # Farquhar's ATP-limited electron transport over 4 e- per O2, which books the
+    # extra electrons for ATP as photorespiration. "c2": the O2 stoichiometry of the
+    # C2 cycle, uptake by photorespiration of 1.5 Vo per Vc - Vo / 2 of net carbon.
+    photorespiration: str = "atp"
 
 
 def budget(f_mrm: float, b: BudgetInputs = BudgetInputs(), definition: str = "of_total") -> dict:
@@ -34,25 +39,37 @@ def budget(f_mrm: float, b: BudgetInputs = BudgetInputs(), definition: str = "of
     total marine gross O2 production, i.e. it adds f/(1-f) of the base production.
     definition "of_base" (the Figure 10 factor of 1.45): it adds f_mrm of the
     base production.
+    definition "within": 14C production / c14_gop is already all of marine gross O2
+    production, Mehler-like O2 included (Juranek and Quay 2013), and Mehler-like
+    uptake takes fraction f_mrm of it in place of dark respiration.
     """
-    drpr = (4.5 / 4) * (b.co2_ppm * b.pi_pa + (7 / 3) * b.gamma_star) / (
-        b.co2_ppm * b.pi_pa - b.gamma_star)
+    ci = b.co2_ppm * b.pi_pa
+    if b.photorespiration == "atp":
+        drpr = (4.5 / 4) * (ci + (7 / 3) * b.gamma_star) / (ci - b.gamma_star)
+        c3 = b.fc_t * b.pq * b.f_c3 * drpr
+        pr = c3 - c3 / drpr
+    elif b.photorespiration == "c2":
+        # the photosynthetic quotient belongs to the carbon fixed, not to 1.5 Vo
+        pr = b.fc_t * b.f_c3 * 3 * b.gamma_star / (ci - b.gamma_star)
+        c3 = b.fc_t * b.f_c3 * b.pq + pr
+    else:
+        raise ValueError(b.photorespiration)
     c4 = b.fc_t * b.pq * b.f_c4
-    c3 = b.fc_t * b.pq * b.f_c3 * drpr
     mrt = (c3 + c4) * (1 / (1 - b.f_mrt) - 1)
-    pr = c3 - c3 / drpr
     gop_t = c3 + c4 + mrt
     base_m = b.fc_m / b.c14_gop
     if definition == "of_total":
         mrm = base_m * (1 / (1 - f_mrm) - 1)
     elif definition == "of_base":
         mrm = base_m * f_mrm
+    elif definition == "within":
+        mrm = base_m * f_mrm
     else:
         raise ValueError(definition)
-    gop_m = base_m + mrm
+    gop_m = base_m if definition == "within" else base_m + mrm
     doc = b.f_doc * gop_m  # uptake equals production at steady state
     dark_t = gop_t - pr - mrt
-    dark_m = base_m - doc
+    dark_m = gop_m - mrm - doc
     cox_t, aox_t = dark_t * (1 - b.aox_share), dark_t * b.aox_share
     cox_m, aox_m = dark_m * (1 - b.aox_share), dark_m * b.aox_share
     return {
