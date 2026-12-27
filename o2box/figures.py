@@ -143,7 +143,7 @@ def corrected():
             s = next(s for s in d["steps"] if s["id"] == sid)
             ax.plot(f * 100, s[fr], color=COL[fr], ls=ls, label=lab)
         ax.set(xlabel="Mehler-Like Uptake, % of Marine Gross O$_2$ Production", xlim=(0, 95),
-               ylim=(-0.70, -0.30))
+               ylim=(-0.80, -0.30))
         ax.set_title(f"{NAME[fr]} Frame", loc="left", fontsize=11)
         ax.legend(loc="lower left", fontsize=8)
     axes[0].set_ylabel(D17)
