@@ -89,4 +89,4 @@ The legacy scripts need the pandas 1.x of their era and run in their own environ
 
 ## Credits
 
-Model and thesis by David A. Valerio. The 2026 rebuild, tests and update were written by Claude Opus 5.5 (Anthropic) under his direction; the plan was reviewed by Claude Fable 5.2, GPT 6.2 Astra and Gemini Carbon, and the literature review was run by Claude Opus 5.5 and GPT 6.2 Sol. The rebuild was reviewed by GPT 6.2 Astra and Gemini 4 Carbon, with sensitivity runs by Claude Fable 5.2 and a citation check by Claude Opus 5.5; the second round of corrections was written by Claude Opus 5.6.
+Model and thesis by David A. Valerio. The 2026 rebuild, tests and update were written by Claude Opus 5.5 (Anthropic) under his direction; the plan was reviewed by Claude Fable 5.2, GPT 6.2 Astra and Gemini Carbon, and the literature review was run by Claude Opus 5.5 and GPT 6.2 Sol. The rebuild was reviewed by GPT 6.2 Astra and Gemini 4 Carbon, with sensitivity runs by Claude Fable 5.2 and a citation check by Claude Opus 5.5; the second round of corrections was written by Claude Opus 5.6 and reviewed by GPT 6.3 Astra.
