@@ -1,4 +1,4 @@
-# valerio2021
+# Triple-Oxygen Box Model
 
 Code for the box model in [Valerio 2021, "Large contribution of light-dependent oxygen uptake to global O₂ cycling"](https://hdl.handle.net/1911/111345) (M.S. thesis, Rice University; advisor Laurence Yeung), rebuilt from the near-final scripts so that it reproduces the thesis, then corrected and rerun with the literature since 2021. The corrected model does not support the thesis's main finding; see [Results](#results).
 

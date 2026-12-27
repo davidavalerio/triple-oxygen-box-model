@@ -1,4 +1,4 @@
-# valerio2021
+# triple-oxygen-box-model
 
 Reproduction and update of the box model in David Valerio's 2021 Rice M.S. thesis, "Large contribution of light-dependent oxygen uptake to global O2 cycling" (hdl 1911/111345). Cairn task PERS-542.
 
