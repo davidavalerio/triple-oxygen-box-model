@@ -153,7 +153,7 @@ def steps():
 def second_round():
     d = json.loads((OUT / "steps.json").read_text())
     f = np.array(d["f"])
-    keep = [("bio_flux_literal", "-", "First Round"), ("r2_source_water", "--", "Second Round, Today's Flux"),
+    keep = [("bio_flux_literal", "-", "First Round"), ("r2_source_water", "--", "Second Round, Measured Flux"),
             ("r2_scaled_flux", ":", "Second Round, Flux Scaled to 267 ppm CO$_2$")]
     band = {"RU": (-0.442, -0.422), "HU": (-0.507, -0.453)}
     fig, axes = plt.subplots(1, 2, figsize=(9, 4.2), sharey=True)

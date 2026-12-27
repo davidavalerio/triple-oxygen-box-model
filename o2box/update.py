@@ -77,18 +77,18 @@ def theta_transpiration(h: float) -> float:
     return 0.522 - 0.008 * h
 
 
-# Net stratosphere-to-troposphere D17 flux of CO2, permil mol/yr. Measured, for
-# today's air (Adnew et al. 2025: 51.3 +- 1.6 permil Pg C/yr); and that flux
-# scaled to the model's 267 ppm of CO2 from about 400 ppm. The scaling is
+# Net stratosphere-to-troposphere D17 flux of CO2, permil mol/yr. As measured, in
+# air of about 2001 (Adnew et al. 2025: 51.3 +- 1.6 permil Pg C/yr); and that flux
+# scaled to the model's 267 ppm of CO2 from the 370 ppm Adnew et al. compute it at. The scaling is
 # arithmetic made here on the rule that the flux is proportional to CO2 (Blunier
 # et al. 2012), not a published value. Which one the O2 in air has integrated is open.
 FLUX_MODERN = 4.27e15
-FLUX_SCALED = FLUX_MODERN * 267 / 400
+FLUX_SCALED = FLUX_MODERN * 267 / 370
 
 # Precipitation weighted by plant production, -7.9 permil, and the humidity at the
 # leaf surface that goes with it, 0.65 (Farquhar et al. 1993; Blunier et al. 2012
 # get 0.57-0.62); 17O excess of the meteoric line, +0.033 permil (Luz and Barkan
-# 2010, as later papers quote it).
+# 2010: slope 0.528, intercept 0.033 +- 0.003).
 # Rice-frame COX theta is the mean of the three Ar-free measurements (Ash et al.
 # 2020; Sutherland et al. 2022, two strains).
 _th = Inputs().theta

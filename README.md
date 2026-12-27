@@ -34,7 +34,7 @@ The corrections came in two rounds in December 2026. The first is the rebuild; t
 
 ## Results
 
-Δ′¹⁷O of tropospheric O₂ with no marine Mehler-like uptake, and the share of marine gross O₂ production that uptake would need to take to meet air. Second-round rows add one correction at a time. Air is −0.441 ‰ (Rice) and −0.507 ‰ (Hebrew) in the first block, and the Ar-free consensus of −0.432 ± 0.010 ‰ (Fischer et al. 2021) for Rice in the second (`outputs/steps.json`).
+Δ′¹⁷O of tropospheric O₂ with no marine Mehler-like uptake, and the share of marine gross O₂ production that uptake would need to take to meet air. Second-round rows add one correction at a time. Air is −0.441 ‰ (Rice) and −0.507 ‰ (Hebrew) in the first block, and −0.432 ± 0.010 ‰ for Rice in the second, the average of four studies given by Fischer et al. (2021) (`outputs/steps.json`).
 
 | Version | Rice, No Mehler-Like Uptake | Share to Meet Air, Rice | Hebrew, No Mehler-Like Uptake | Share to Meet Air, Hebrew |
 |---|---:|---:|---:|---:|
@@ -51,23 +51,23 @@ The corrections came in two rounds in December 2026. The first is the rebuild; t
 | Photorespiration stoichiometry | −0.382 | 47 % | −0.458 | 64 % |
 | O(¹D) correction | −0.382 | 47 % | −0.458 | 64 % |
 | Ar-free respiration θ | −0.387 | 43 % | −0.458 | 64 % |
-| Source water and humidity: **all corrections, today's flux** | **−0.417** | **16 %** | **−0.488** | **28 %** |
-| **All corrections, flux scaled to the model's CO₂** | **−0.363** | **69 %** | **−0.434** | **not reached by 95 %** |
+| Source water and humidity: **all corrections, measured flux** | **−0.417** | **16 %** | **−0.488** | **28 %** |
+| **All corrections, flux scaled to the model's CO₂** | **−0.372** | **61 %** | **−0.443** | **90 %** |
 
 ![Modeled Δ′¹⁷O of tropospheric O₂ against Mehler-like uptake, first and second rounds](outputs/second_round.png)
 
-**The thesis's 40–50 % is no longer supported, and the model cannot supply a replacement.** The thesis gave Mehler-like uptake too large an isotope effect, and much of the gap it was filling comes from plant source water, which the model had left out. With everything corrected and today's stratospheric flux, the model with no Mehler-like uptake at all is 0.015 ‰ from Ar-free air, inside the uncertainty of the inputs.
+**The thesis's 40–50 % is no longer supported, and the model cannot supply a replacement.** The thesis gave Mehler-like uptake too large an isotope effect, and much of the gap it was filling comes from plant source water, which the model had left out. With everything corrected and the stratospheric flux as measured, the model with no Mehler-like uptake at all is 0.015 ‰ from Ar-free air, inside the uncertainty of the inputs.
 
-**The largest open question is the stratospheric flux.** The measured flux belongs to today's air at about 400 ppm CO₂. The model's atmosphere has 267 ppm, the flux is expected to scale with CO₂ (Blunier et al. 2012), and O₂ takes over a thousand years to turn over, so air may still mostly record the lower flux. Scaled that way (2.85 × 10¹⁵, arithmetic made here and not a published value), a gap of 0.069 ‰ remains. This one choice moves the Mehler-like share needed in the Rice frame from 16 % to 69 %.
+**The largest open question is the stratospheric flux.** The measured flux belongs to air of about 2001, at 370 ppm CO₂ (Adnew et al. 2025). The model's atmosphere has 267 ppm, the flux is expected to scale with CO₂ (Blunier et al. 2012), and O₂ takes over a thousand years to turn over, so air may still mostly record the lower flux. Scaled that way (3.08 × 10¹⁵, arithmetic made here and not a published value), a gap of 0.060 ‰ remains. This one choice moves the Mehler-like share needed in the Rice frame from 16 % to 61 %. (This page first scaled from 400 ppm, which gave 0.069 ‰ and 69 %.)
 
 Over 200 draws of the uncertain inputs (`outputs/uncertainty-second_round.json`), 5th–50th–95th percentiles:
 
-| | Today's Flux, Rice | Today's Flux, Hebrew | Scaled Flux, Rice | Scaled Flux, Hebrew |
+| | Measured Flux, Rice | Measured Flux, Hebrew | Scaled Flux, Rice | Scaled Flux, Hebrew |
 |---|---:|---:|---:|---:|
-| Model minus air with no Mehler-like uptake (‰) | −0.026, 0.020, 0.057 | −0.050, −0.007, 0.038 | 0.027, 0.068, 0.103 | 0.002, 0.044, 0.083 |
-| Draws already at or below air with none | 28 % | 60 % | 0 % | 5 % |
-| Draws that do not reach air by a 95 % share | 2 % | 4 % | 19 % | 23 % |
-| Share needed, in the draws that cross air | 5, 30, 58 % | 3, 24, 67 % | 26, 64, 91 % | 11, 56, 89 % |
+| Model minus air with no Mehler-like uptake (‰) | −0.026, 0.020, 0.057 | −0.050, −0.007, 0.038 | 0.019, 0.060, 0.095 | −0.006, 0.036, 0.076 |
+| Draws already at or below air with none | 28 % | 60 % | 0 % | 9 % |
+| Draws that do not reach air by a 95 % share | 2 % | 4 % | 12 % | 16 % |
+| Share needed, in the draws that cross air | 5, 30, 58 % | 3, 24, 67 % | 18, 59, 89 % | 11, 49, 88 % |
 
 Hebrew air is drawn between that laboratory's two values, −0.453 and −0.507 ‰. The marine photosynthetic enrichment, ¹⁴C production, the CO₂–water exponent, and the δ¹⁸O of air are held fixed.
 

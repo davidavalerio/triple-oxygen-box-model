@@ -11,7 +11,7 @@ or "above throughout"; whether the curve starts below air is recorded apart.
 The variants "2021", "pinned" and "literal" are the first round; "2021" is the
 thesis's own formulation, so it uses the drawn thetas and budget but not the
 drawn 18-epsilons or flux. The inputs "second_round" run update.SECOND_ROUND, at
-today's stratospheric flux and at that flux scaled to the model's CO2, and also
+the measured stratospheric flux and at that flux scaled to the model's CO2, and also
 draw the source water, humidity and land production. Held fixed throughout: the
 marine photosynthetic enrichment, 14C production, the CO2-water exponent, the
 d18O of air, and the chemistry apart from the transport factor.
@@ -79,7 +79,7 @@ UPDATED["f_doc"] = (0.0, 0.03)
 SECOND = dict(UPDATED, flux=(3.6e15, 4.4e15), d18_precip=(-9.0, -6.0), xs=(0.0, 0.045),
               humidity=(0.57, 0.80), fc_t=(8.5e15, 11.0e15))
 INPUT_SETS = {"thesis": CENTRAL, "updated": UPDATED, "second_round": SECOND}
-VARIANTS = {"second_round": ("todays flux", "scaled flux")}
+VARIANTS = {"second_round": ("measured flux", "scaled flux")}
 FIRST_ROUND = ("2021", "pinned", "literal")
 
 
