@@ -14,6 +14,10 @@ The rebuilt model gives the near-final script's output to 10⁻⁸ ‰. Its stra
 
 The corrections came in two rounds in December 2026. The first is the rebuild; the second followed two outside reviews of it and a last check of the inputs against their sources. Every correction is a switch, so the thesis version still runs as it was.
 
+![Schematic of the four-box model, after Figure 5 of the thesis, showing each correction where it acts: in the stratosphere, how CO₂ and heavy ozone react with O(¹D); in mixing, the Δ′¹⁷O flux of CO₂; in CO₂–water exchange, the exponent; on land, precipitation as the source of leaf water, pathway-specific O₂ uptake, and photorespiration; in the ocean, Mehler-like O₂ counted inside measured production, pathway-specific O₂ uptake, and dark-respiration θ](outputs/schematic.png)
+
+*The model after Figure 5 of the thesis, with each correction marked where it acts: 1 for the first round, 2 for the second.*
+
 **First round.** Two isotope-bookkeeping errors entered in 2021, both absent from Young et al.'s original. The thesis changed CO₂ + O(¹D) branching to ⅓ : ⅔, which assumes CO₂ has two exchangeable oxygen atoms, but kept Young's one-oxygen bookkeeping for CO₂; and it ran OOQ + O(¹D) → O₂ + OQ at half the rate of O₃ + O(¹D) → 2 O₂. With every fractionation switched off, the 2021 chemistry still makes +1.4 ‰ Δ′¹⁷O in stratospheric CO₂ and −0.1 ‰ in tropospheric O₂. The biosphere was corrected to give each uptake pathway its own ¹⁸ε as well as its own θ (the 2021 model applied each box's bulk ¹⁸ε, about 24 ‰ in the ocean, to the Mehler-like term, measured at 9.6 ‰), and to let the land share and the size of global production follow the flux budget.
 
 **Second round.** Each of these was in the thesis or the first round:
@@ -83,6 +87,7 @@ uv run pytest                              # reproduction tests, about a minute
 uv run python -m o2box.steps               # change-by-change comparison, about 30 s
 uv run python -m o2box.uncertainty 200 second_round   # uncertainty sweep, under a minute
 uv run python -m o2box.figures
+uv run python -m o2box.schematic
 ```
 
 The legacy scripts need the pandas 1.x of their era and run in their own environment (`tools/run_legacy.py` has the command).
