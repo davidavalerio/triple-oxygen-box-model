@@ -5,7 +5,7 @@ For each step: D17 of tropospheric O2 against the marine Mehler-like fraction f
 the f at which each frame meets its own air measurement.
 
 The "r2_" steps are the second round of corrections, each added to the one before
-and starting from bio_flux_literal; they are compared with Ar-free air.
+and starting from bio_flux_literal; they are compared with Fischer et al.'s (2021) average for air.
 
 Usage: uv run python -m o2box.steps   (writes outputs/steps.json)
 """
@@ -26,7 +26,7 @@ from .update import (FLUX_MODERN, FLUX_SCALED, SECOND_ROUND, CalibrationError, I
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 AIR = {"RU": -0.441, "HU": -0.507}   # Wostbrock et al. 2020; Luz and Barkan 2011
-# Second round: the Ar-free consensus (Fischer et al. 2021) for the Rice frame.
+# Second round: Fischer et al.'s (2021) average of four studies, for the Rice frame.
 AIR2 = {"RU": -0.432, "HU": -0.507}
 F = np.round(np.arange(0, 0.951, 0.05), 3)
 
@@ -71,7 +71,7 @@ def _second_round():
         ("r2_truncation", "O(1D) reaching CO2 corrected for the missing doubly heavy ozone", "chem_r2", {}),
         ("r2_respiration", "Rice-frame dark respiration theta 0.5196 (mean of Ar-free measurements)", "chem_r2",
          dict(theta=s.theta)),
-        ("r2_source_water", "Leaf water built from precipitation: the second round in full, today's flux", "chem_r2",
+        ("r2_source_water", "Leaf water built from precipitation: the second round in full, measured flux", "chem_r2",
          dict(source_water=s.source_water, theta_transp=s.theta_transp)),
         ("r2_scaled_flux", "The same, with the flux scaled to the model's 267 ppm of CO2", "chem_r2",
          dict(flux_target=FLUX_SCALED)),
