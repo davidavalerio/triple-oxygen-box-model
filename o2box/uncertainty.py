@@ -8,9 +8,9 @@ formulation every point holds the measured d18O of air and the sampled
 stratospheric flux. A draw that does not meet air by a share of 95 % is classed "below throughout"
 or "above throughout"; whether the curve starts below air is recorded apart.
 
-The variants "2021", "pinned" and "literal" are the first round; "2021" is the
+The inputs "thesis" and "updated" run three variants. "2021" is the
 thesis's own formulation, so it uses the drawn thetas and budget but not the
-drawn 18-epsilons or flux. The inputs "second_round" run update.SECOND_ROUND, at
+drawn 18-epsilons or flux. The inputs "corrected" run update.CORRECTED, at
 the measured stratospheric flux and at that flux scaled to the model's CO2, and also
 draw the source water, humidity and land production. Held fixed throughout: the
 marine photosynthetic enrichment, 14C production, the CO2-water exponent, the
@@ -19,7 +19,7 @@ d18O of air, and the chemistry apart from the transport factor.
 Percentiles of f count only draws that meet air; the shares beside them say how
 many do.
 
-Usage: uv run python -m o2box.uncertainty [draws] [thesis|updated|second_round]
+Usage: uv run python -m o2box.uncertainty [draws] [thesis|updated|corrected]
 (writes outputs/uncertainty-<inputs>.json)
 """
 from __future__ import annotations
@@ -35,7 +35,7 @@ import numpy as np
 from . import thesis
 from .budget import BudgetInputs, budget, global_fractions, global_theta
 from .model import run
-from .update import (FLUX_MODERN, FLUX_SCALED, SECOND_ROUND, CalibrationError, Inputs,
+from .update import (FLUX_MODERN, FLUX_SCALED, CORRECTED, CalibrationError, Inputs,
                      corrected_chemistry, run_corrected, theta_transpiration)
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -71,16 +71,16 @@ UPDATED["eps"] = dict(CENTRAL["eps"], DOC=9.0)
 UPDATED["eps_sd"] = dict(CENTRAL["eps_sd"], DOC=1.0)
 UPDATED["air"] = {"RU": (-0.432, 0.010), "HU": ("uniform", -0.507, -0.453)}
 UPDATED["f_doc"] = (0.0, 0.03)
-# Second round: the net flux spans Boering et al. (2004) to Adnew et al. (2025)
+# For the corrected model: the net flux spans Boering et al. (2004) to Adnew et al. (2025)
 # plus its uncertainty; precipitation and its 17O excess span the values in use
 # (Farquhar et al. 1993; Luz and Barkan 2010; Blunier et al. 2012); humidity runs
 # from Blunier et al.'s 57 % to the thesis's 80 %; land production from 10 % below
 # the thesis's value to the low end of recent estimates.
-SECOND = dict(UPDATED, flux=(3.6e15, 4.4e15), d18_precip=(-9.0, -6.0), xs=(0.0, 0.045),
+ALL_CORRECTIONS = dict(UPDATED, flux=(3.6e15, 4.4e15), d18_precip=(-9.0, -6.0), xs=(0.0, 0.045),
               humidity=(0.57, 0.80), fc_t=(8.5e15, 11.0e15))
-INPUT_SETS = {"thesis": CENTRAL, "updated": UPDATED, "second_round": SECOND}
-VARIANTS = {"second_round": ("measured flux", "scaled flux")}
-FIRST_ROUND = ("2021", "pinned", "literal")
+INPUT_SETS = {"thesis": CENTRAL, "updated": UPDATED, "corrected": ALL_CORRECTIONS}
+VARIANTS = {"corrected": ("measured flux", "scaled flux")}
+PARTIAL = ("2021", "pinned", "literal")
 
 
 def _air(rng, spec):
@@ -118,7 +118,7 @@ def _inputs(d, variant):
         return Inputs(theta=d["theta"], eps=d["eps"], budget=d["budget"], flux_target=d["flux"],
                       dark_eps=variant)
     scale = FLUX_SCALED / FLUX_MODERN if variant == "scaled flux" else 1.0
-    return replace(SECOND_ROUND, theta=d["theta"], eps=d["eps"], budget=d["budget"],
+    return replace(CORRECTED, theta=d["theta"], eps=d["eps"], budget=d["budget"],
                    flux_target=d["flux"] * scale, source_water=d["source_water"],
                    theta_transp=d["theta_transp"])
 
@@ -179,12 +179,12 @@ CLASSES = ("met", "below throughout", "above throughout", "calibration fails at 
 
 
 def main(n=200, inputs="thesis", seed=2021):
-    chem = corrected_chemistry(thesis.params(thesis.THETA_TABLE3), "flux", truncation=inputs == "second_round")
+    chem = corrected_chemistry(thesis.params(thesis.THETA_TABLE3), "flux", truncation=inputs == "corrected")
     rng = np.random.default_rng(seed)
     draws = [draw(rng, INPUT_SETS[inputs]) for _ in range(n)]
     out = {"f": F.tolist(), "n": n, "inputs": inputs, "variants": {}}
     with ProcessPoolExecutor() as ex:
-        for variant in VARIANTS.get(inputs, FIRST_ROUND):
+        for variant in VARIANTS.get(inputs, PARTIAL):
             jobs = [(d, fr, variant, chem) for d in draws for fr in ("RU", "HU")]
             sols = list(ex.map(_solve, jobs, chunksize=1))
             res = [{"RU": sols[2 * i], "HU": sols[2 * i + 1]} for i in range(n)]

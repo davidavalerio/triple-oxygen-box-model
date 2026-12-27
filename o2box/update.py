@@ -1,29 +1,27 @@
-"""The corrected formulation and the update runs.
+"""The corrected model.
 
-Corrected chemistry: the two isotope-bookkeeping errors fixed (model.Params
-co2_two_oxygens and o3_o1d_heavy_full) and the stratosphere retuned the thesis's
-own way (alpha MIF to the D17 of stratospheric O3, the transport normalization
-factor to the D17 of stratospheric CO2).
+Chemistry (model.Params switches, set by corrected_chemistry): CO2 counted with two
+exchangeable oxygens, heavy ozone reacting with O(1D) at the full rate, and heavy
+O(1D) corrected for the missing doubly heavy ozone where it meets CO2.
 
-Corrected biosphere: each uptake pathway in its own box with its own 18-epsilon
-and theta, weighted by the flux budget of budget.py (marine Mehler-like uptake in
-the marine box only); the share of production on land and the size of global
-production follow the budget instead of staying fixed; photosynthetic O2 carries
-the leaf-water and marine photosynthetic enrichments with their own exponents.
-Dark respiration's 18-epsilon in each box is set so that the box's flux-weighted
-mean equals the bulk value the thesis used (Luz et al. 2014), because that bulk is
-an observation of the real biosphere, whatever its Mehler-like share; the
-leaf-water enrichment is then retuned to hold the d18O of tropospheric O2 on
-target. A second variant ("literal") takes dark respiration's 18-epsilon from the
-literature instead and lets the retuned leaf water absorb the difference.
+Biosphere (Inputs, BudgetInputs): each uptake pathway in its own box with its own
+18-epsilon and theta, weighted by the flux budget of budget.py; the share of
+production on land and the size of global production follow the budget; leaf water
+built from precipitation; Mehler-like uptake counted inside measured marine
+production; photorespiration by C2-cycle stoichiometry; the measured CO2-water
+exponent; Ar-free dark respiration.
 
-Second round (December 2026, after two outside reviews): leaf water built from
-precipitation instead of ocean water, a net instead of a one-way stratospheric
-flux, the measured CO2-water exponent, photorespiration by C2-cycle
-stoichiometry, Mehler-like uptake counted inside measured marine production, and
-Ar-free dark respiration. Each is a field of Inputs or BudgetInputs whose default
-is the first round; SECOND_ROUND sets them all, and goes with
-corrected_chemistry(..., truncation=True).
+Two calibrations hold at every point: leaf-water enrichment, to the d18O of
+tropospheric O2, and the transport factor, to the stratosphere-to-troposphere D17
+flux of CO2.
+
+CORRECTED sets every correction and goes with corrected_chemistry(..., "flux",
+truncation=True). The defaults of Inputs carry the pathway isotope effects alone,
+so that steps.py can add the rest one at a time.
+
+Dark respiration's 18-epsilon is taken from the literature ("literal", used in
+CORRECTED) or set so that each box's flux-weighted mean equals the bulk value the
+thesis used (Luz et al. 2014) ("pinned").
 """
 from __future__ import annotations
 
@@ -92,7 +90,7 @@ FLUX_SCALED = FLUX_MODERN * 267 / 370
 # Rice-frame COX theta is the mean of the three Ar-free measurements (Ash et al.
 # 2020; Sutherland et al. 2022, two strains).
 _th = Inputs().theta
-SECOND_ROUND = Inputs(
+CORRECTED = Inputs(
     theta={"RU": dict(_th["RU"], COX=0.5196), "HU": _th["HU"]},
     dark_eps="literal", mehler="within", net_flux=True, flux_target=FLUX_MODERN,
     theta_co2_h2o=0.5229, source_water=(-7.9, 0.033), theta_transp=theta_transpiration(0.65),

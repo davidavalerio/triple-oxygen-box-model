@@ -13,7 +13,7 @@ import pytest
 from o2box import thesis
 from o2box.budget import BudgetInputs, budget
 from o2box.model import Model, Params, Pathway, diagnostics, run, run_steady
-from o2box.update import (FLUX_MODERN, SECOND_ROUND, Inputs, corrected_chemistry, corrected_params,
+from o2box.update import (FLUX_MODERN, CORRECTED, Inputs, corrected_chemistry, corrected_params,
                           run_corrected)
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -126,7 +126,7 @@ NO_FRACTIONATION = dict(kmif=1.0, theta_evap=0.528, isoevap=1.0, alpha_co2_h2o=1
 def test_conservation_corrected_chemistry():
     """No fractionating process anywhere: every Delta'17O must be zero. O(1D) itself
     is left out: the network has no ozone with two heavy atoms, which leaves O(1D)
-    4.8 permil low in both isotopes. With the first round's two fixes that stays
+    4.8 permil low in both isotopes. With the other two chemistry fixes that stays
     under 0.01 permil elsewhere only at the thesis's transport factor of 0.027."""
     d = run(replace(Params(), co2_two_oxygens=True, o3_o1d_heavy_full=True, **NO_FRACTIONATION))
     for k, v in d.items():
@@ -164,15 +164,15 @@ def test_steady_state_reached():
         assert abs(b[k] - c[k]) < 1e-5, k
 
 
-# The second round of corrections
+# The corrected model
 
 @lru_cache(maxsize=None)
-def second_round_chemistry():
+def full_chemistry():
     return corrected_chemistry(thesis.params(thesis.THETA_TABLE3), "flux", truncation=True)
 
 
 def test_steady_solver_matches_integration():
-    chem = second_round_chemistry()
+    chem = full_chemistry()
     for p in (Params(), chem, corrected_params(0.8, "HU", chem, Inputs(dark_eps="literal"), 1.04)):
         a, b = run(p), run_steady(p)
         for k in a:
@@ -193,18 +193,17 @@ def test_source_water_against_separate_runs():
 
 def test_leaf_water_may_fall_below_ocean_water():
     """Holding each box's bulk 18-epsilon at a 70 % Mehler-like share needs leaf water
-    just below ocean water; the first round's solver stopped there and called it a
-    failure to calibrate."""
+    just below ocean water, which the calibration must be able to reach."""
     chem = corrected_chemistry(thesis.params(thesis.THETA_TABLE3), "flux")
     out = run_corrected(0.70, "RU", chem, Inputs())
     assert -1.2 < out["leaf_water_permil"] < -0.6 and abs(out["D17_O2t"] + 0.328) < 5e-4
 
 
 def test_calibrations_held():
-    chem = second_round_chemistry()
+    chem = full_chemistry()
     for f in (0.0, 0.5, 0.9):
-        out = run_corrected(f, "HU", chem, SECOND_ROUND)
-        assert abs(out["d18_O2t"] - SECOND_ROUND.d18_target) < 1e-3
+        out = run_corrected(f, "HU", chem, CORRECTED)
+        assert abs(out["d18_O2t"] - CORRECTED.d18_target) < 1e-3
         assert abs(out["xJ_net"] / FLUX_MODERN - 1) < 5e-4
 
 

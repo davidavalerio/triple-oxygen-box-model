@@ -128,33 +128,11 @@ def fig10():
     plt.close(fig)
 
 
-def steps():
+def corrected():
     d = json.loads((OUT / "steps.json").read_text())
     f = np.array(d["f"])
-    keep = [("printed", "-", "Thesis (Figure 9's Inputs)"), ("chem_flux", "--", "Budget as Stated, Chemistry Corrected"),
-            ("bio_flux_literal", ":", "Plus Pathway-Specific Isotope Effects")]
-    fig, axes = plt.subplots(1, 2, figsize=(9, 4.2), sharey=True)
-    for ax, fr in zip(axes, ("RU", "HU")):
-        for sid, ls, lab in keep:
-            s = next(s for s in d["steps"] if s["id"] == sid)
-            ax.plot(f * 100, s[fr], color=COL[fr], ls=ls, label=lab)
-        ax.axhline(AIR[fr], color=INK2, lw=1.2)
-        ax.annotate("Air", (95, AIR[fr]), xytext=(-4, 4), textcoords="offset points",
-                    ha="right", fontsize=8, color=INK2)
-        ax.set(xlabel="Mehler-Like Uptake, % of Marine Gross O$_2$ Production", xlim=(0, 95),
-               ylim=(-0.8, -0.3))
-        ax.set_title(f"{NAME[fr]} Frame", loc="left", fontsize=11)
-        ax.legend(loc="lower left", fontsize=8)
-    axes[0].set_ylabel(D17)
-    fig.savefig(OUT / "update_steps.png")
-    plt.close(fig)
-
-
-def second_round():
-    d = json.loads((OUT / "steps.json").read_text())
-    f = np.array(d["f"])
-    keep = [("bio_flux_literal", "-", "First Round"), ("r2_source_water", "--", "Second Round, Measured Flux"),
-            ("r2_scaled_flux", ":", "Second Round, Flux Scaled to 267 ppm CO$_2$")]
+    keep = [("printed", "-", "Thesis (Figure 9's Inputs)"), ("source_water", "--", "Corrected, Measured Flux"),
+            ("scaled_flux", ":", "Corrected, Flux Scaled to 267 ppm CO$_2$")]
     band = {"RU": (-0.442, -0.422), "HU": (-0.507, -0.453)}
     fig, axes = plt.subplots(1, 2, figsize=(9, 4.2), sharey=True)
     for ax, fr in zip(axes, ("RU", "HU")):
@@ -165,11 +143,11 @@ def second_round():
             s = next(s for s in d["steps"] if s["id"] == sid)
             ax.plot(f * 100, s[fr], color=COL[fr], ls=ls, label=lab)
         ax.set(xlabel="Mehler-Like Uptake, % of Marine Gross O$_2$ Production", xlim=(0, 95),
-               ylim=(-0.62, -0.30))
+               ylim=(-0.70, -0.30))
         ax.set_title(f"{NAME[fr]} Frame", loc="left", fontsize=11)
         ax.legend(loc="lower left", fontsize=8)
     axes[0].set_ylabel(D17)
-    fig.savefig(OUT / "second_round.png")
+    fig.savefig(OUT / "corrected.png")
     plt.close(fig)
 
 
@@ -178,8 +156,7 @@ def main():
     for fn in (fig6, fig7, fig8, fig9, fig10):
         fn()
     if (OUT / "steps.json").exists():
-        steps()
-        second_round()
+        corrected()
 
 
 if __name__ == "__main__":

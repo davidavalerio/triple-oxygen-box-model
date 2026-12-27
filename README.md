@@ -12,59 +12,55 @@ The rebuilt model gives the near-final script's output to 10⁻⁸ ‰. Its stra
 
 ## Corrections
 
-The corrections came in two rounds in December 2026. The first is the rebuild; the second followed two outside reviews of it and a last check of the inputs against their sources. Every correction is a switch, so the thesis version still runs as it was.
+Every correction is a switch, so the thesis version still runs as it was.
 
 ![Schematic of the four-box model, after Figure 5 of the thesis, showing each correction where it acts: in the stratosphere, how CO₂ and heavy ozone react with O(¹D); in mixing, the Δ′¹⁷O flux of CO₂; in CO₂–water exchange, the exponent; on land, precipitation as the source of leaf water, pathway-specific O₂ uptake, and photorespiration; in the ocean, Mehler-like O₂ counted inside measured production, pathway-specific O₂ uptake, and dark-respiration θ](outputs/schematic.png)
 
-*The model after Figure 5 of the thesis, with each correction marked where it acts: 1 for the first round, 2 for the second.*
+*The model after Figure 5 of the thesis. Numbers match the table.*
 
-**First round.** Two isotope-bookkeeping errors entered in 2021, both absent from Young et al.'s original. The thesis changed CO₂ + O(¹D) branching to ⅓ : ⅔, which assumes CO₂ has two exchangeable oxygen atoms, but kept Young's one-oxygen bookkeeping for CO₂; and it ran OOQ + O(¹D) → O₂ + OQ at half the rate of O₃ + O(¹D) → 2 O₂. With every fractionation switched off, the 2021 chemistry still makes +1.4 ‰ Δ′¹⁷O in stratospheric CO₂ and −0.1 ‰ in tropospheric O₂. The biosphere was corrected to give each uptake pathway its own ¹⁸ε as well as its own θ (the 2021 model applied each box's bulk ¹⁸ε, about 24 ‰ in the ocean, to the Mehler-like term, measured at 9.6 ‰), and to let the land share and the size of global production follow the flux budget.
+| | Correction | 2021 | Now |
+|---:|---|---|---|
+| 1 | CO₂ + O(¹D) | Branching of ⅓ : ⅔, which assumes two exchangeable oxygens, with CO₂ counted as having one | CO₂ counted as having two |
+| 2 | Heavy ozone + O(¹D) | OOQ + O(¹D) → O₂ + OQ at half the rate of O₃ + O(¹D) → 2 O₂ | The same rate |
+| 3 | Heavy O(¹D) | 4.8 ‰ too low, because the network has no doubly heavy ozone (as in Young et al.) | Corrected where it meets CO₂ |
+| 4 | Stratospheric Δ′¹⁷O flux of CO₂ | 7.4 × 10¹⁵ ‰ mol yr⁻¹ one way, the result of tuning to the Δ′¹⁷O of stratospheric CO₂ | Net flux, which is what is measured, held at 4.27 × 10¹⁵ (Adnew et al. 2025) |
+| 5 | CO₂–water equilibrium exponent | 0.528, the reference slope | 0.5229 (Barkan and Luz 2012) |
+| 6 | Source of leaf water | Enriched directly from ocean water, with a transpiration exponent of 0.5154 for 80 % humidity | Precipitation at −7.9 ‰ with a +0.033 ‰ ¹⁷O excess (Luz and Barkan 2010), then transpiration at 0.5168, for the 65 % humidity at the leaf surface that goes with the −7.9 ‰ (Farquhar et al. 1993) |
+| 7 | O₂ uptake | One bulk ¹⁸ε for each box, about 24 ‰ in the ocean, and a fixed land share | Each pathway with its own ¹⁸ε and θ (Mehler-like uptake at its measured 9.6 ‰), and a land share and global production that follow the flux budget |
+| 8 | Photorespiration | Included the extra electrons for ATP | O₂ stoichiometry of the C₂ cycle |
+| 9 | Marine production | Mehler-like O₂ added on top of measured production | Counted inside it, since ¹⁴C production ÷ 0.37 comes from gross O₂ production (Juranek and Quay 2013) |
+| 10 | Rice-frame dark respiration θ | 0.520 | 0.5196, the mean of three Ar-free measurements |
 
-**Second round.** Each of these was in the thesis or the first round:
-
-| Correction | Before | Now |
-|---|---|---|
-| Source water of land plants | Leaf water enriched directly from ocean water | Precipitation at −7.9 ‰ on the meteoric line with a +0.033 ‰ ¹⁷O excess, then transpiration |
-| Transpiration exponent | 0.5154, for 80 % humidity | 0.5168, for the 65 % at the leaf surface that Farquhar et al. (1993) used to get the −7.9 ‰ and the thesis's 4.4 ‰ |
-| Stratospheric Δ′¹⁷O flux of CO₂ | One-way flux held at 4.01 × 10¹⁵ ‰ mol yr⁻¹ | Net flux, which is what is measured, held at 4.27 × 10¹⁵ (Adnew et al. 2025) |
-| CO₂–water equilibrium exponent | 0.528, the reference slope | 0.5229 (Barkan and Luz 2012) |
-| Marine production | Mehler-like O₂ added on top of ¹⁴C production ÷ 0.37 | Counted inside it, since that factor comes from gross O₂ production (Juranek and Quay 2013) |
-| Photorespiration | Included the extra electrons for ATP | O₂ stoichiometry of the C₂ cycle |
-| Heavy O(¹D) | 4.8 ‰ too low, because the network has no doubly heavy ozone (as in Young et al.) | Corrected where it meets CO₂; with no fractionation, all other species are now within 0.001 ‰ of zero at the tuned transport factor |
-| Rice-frame dark respiration θ | 0.520 | 0.5196, the mean of three Ar-free measurements |
-| Calibration solver | Could not take leaf water below ocean water | Can |
-
-**Statements in the first version of this page that were wrong.** "No calibration past about 70 %" was the solver's limit, not the model's. The 26 and 40 ‰ leaf-water enrichments said to be needed to meet air came largely from adding Mehler-like O₂ on top of measured production; counted inside it, the need is 7–9 ‰. "Every value within 0.01 ‰ of zero" held only at the thesis's transport factor and left out O(¹D). The conclusion that the Mehler-like term "cannot close the budget" was too strong: see below.
+Corrections 1 and 2 are errors that entered in 2021 and are absent from Young et al.'s original. With every fractionation switched off, the 2021 chemistry still makes +1.4 ‰ Δ′¹⁷O in stratospheric CO₂ and −0.1 ‰ in tropospheric O₂. With 1 to 3 in place, every species but O(¹D) itself is within 0.001 ‰ of zero (`tests/`).
 
 ## Results
 
-Δ′¹⁷O of tropospheric O₂ with no marine Mehler-like uptake, and the share of marine gross O₂ production that uptake would need to take to meet air. Second-round rows add one correction at a time. Air is −0.441 ‰ (Rice) and −0.507 ‰ (Hebrew) in the first block, and −0.432 ± 0.010 ‰ for Rice in the second, the average of four studies given by Fischer et al. (2021) (`outputs/steps.json`).
+Δ′¹⁷O of tropospheric O₂ with no marine Mehler-like uptake, and the share of marine gross O₂ production that uptake would need to take to meet air. The corrections are added one at a time, each row keeping those above it. The thesis rows are compared with the air the thesis used, −0.441 ‰ (Rice); the corrected rows with −0.432 ± 0.010 ‰, the average of four studies given by Fischer et al. (2021). Hebrew air is −0.507 ‰ throughout (`outputs/steps.json`).
 
 | Version | Rice, No Mehler-Like Uptake | Share to Meet Air, Rice | Hebrew, No Mehler-Like Uptake | Share to Meet Air, Hebrew |
 |---|---:|---:|---:|---:|
-| **Thesis and First Round** | | | | |
+| **Thesis** | | | | |
 | Figure 9's printed points | | not reached by 50 % | | 45 % |
 | Rebuilt with Figure 9's inputs | −0.354 | 52 % | −0.442 | 48 % |
 | Marine production as the text states | −0.345 | 37 % | −0.435 | 35 % |
-| Chemistry corrected, tuned to the stratospheric Δ′¹⁷O flux | −0.357 | 34 % | −0.447 | 30 % |
-| Biosphere corrected, bulk ¹⁸ε held to the thesis's values | −0.365 | not reached | −0.441 | not reached |
-| Biosphere corrected, dark-respiration ¹⁸ε from the literature | −0.367 | 79 % | −0.443 | 89 % |
-| **Second Round** | | | | |
-| Mehler-like uptake inside measured production | −0.367 | 63 % | −0.443 | 85 % |
-| Net flux; measured CO₂–water exponent | −0.377 | 56 % | −0.454 | 77 % |
-| Photorespiration stoichiometry | −0.382 | 47 % | −0.458 | 64 % |
-| O(¹D) correction | −0.382 | 47 % | −0.458 | 64 % |
-| Ar-free respiration θ | −0.387 | 43 % | −0.458 | 64 % |
-| Source water and humidity: **all corrections, measured flux** | **−0.417** | **16 %** | **−0.488** | **28 %** |
+| **Corrections Added** | | | | |
+| 1, 2: chemistry, tuned to the thesis's flux target of 4.01 × 10¹⁵ | −0.357 | 31 % | −0.447 | 30 % |
+| 7: pathway-specific uptake | −0.367 | 76 % | −0.443 | 89 % |
+| 9: marine production | −0.367 | 63 % | −0.443 | 85 % |
+| 4, 5: net flux and CO₂–water exponent | −0.377 | 56 % | −0.454 | 77 % |
+| 8: photorespiration | −0.382 | 47 % | −0.458 | 64 % |
+| 3: heavy O(¹D) | −0.382 | 47 % | −0.458 | 64 % |
+| 10: respiration θ | −0.387 | 43 % | −0.458 | 64 % |
+| 6: source of leaf water. **All corrections, measured flux** | **−0.417** | **16 %** | **−0.488** | **28 %** |
 | **All corrections, flux scaled to the model's CO₂** | **−0.372** | **61 %** | **−0.443** | **90 %** |
 
-![Modeled Δ′¹⁷O of tropospheric O₂ against Mehler-like uptake, first and second rounds](outputs/second_round.png)
+![Modeled Δ′¹⁷O of tropospheric O₂ against Mehler-like uptake, in the thesis and corrected](outputs/corrected.png)
 
-**The thesis's 40–50 % is no longer supported, and the model cannot supply a replacement.** The thesis gave Mehler-like uptake too large an isotope effect, and much of the gap it was filling comes from plant source water, which the model had left out. With everything corrected and the stratospheric flux as measured, the model with no Mehler-like uptake at all is 0.015 ‰ from Ar-free air, inside the uncertainty of the inputs.
+**The thesis's 40–50 % is no longer supported, and the model cannot supply a replacement.** The thesis gave Mehler-like uptake too large an isotope effect, and much of the gap it was filling comes from plant source water, which the model had left out. With everything corrected and the stratospheric flux as measured, the model with no Mehler-like uptake at all is 0.015 ‰ from air in the Rice frame, inside the uncertainty of the inputs.
 
-**The largest open question is the stratospheric flux.** The measured flux belongs to air of about 2001, at 370 ppm CO₂ (Adnew et al. 2025). The model's atmosphere has 267 ppm, the flux is expected to scale with CO₂ (Blunier et al. 2012), and O₂ takes over a thousand years to turn over, so air may still mostly record the lower flux. Scaled that way (3.08 × 10¹⁵, arithmetic made here and not a published value), a gap of 0.060 ‰ remains. This one choice moves the Mehler-like share needed in the Rice frame from 16 % to 61 %. (This page first scaled from 400 ppm, which gave 0.069 ‰ and 69 %.)
+**The largest open question is the stratospheric flux.** The measured flux belongs to air of about 2001, at 370 ppm CO₂ (Adnew et al. 2025). The model's atmosphere has 267 ppm, the flux is expected to scale with CO₂ (Blunier et al. 2012), and O₂ takes over a thousand years to turn over, so air may still mostly record the lower flux. Scaled that way (3.08 × 10¹⁵, arithmetic made here and not a published value), a gap of 0.060 ‰ remains. This one choice moves the Mehler-like share needed in the Rice frame from 16 % to 61 %.
 
-Over 200 draws of the uncertain inputs (`outputs/uncertainty-second_round.json`), 5th–50th–95th percentiles:
+Over 200 draws of the uncertain inputs (`outputs/uncertainty-corrected.json`), 5th–50th–95th percentiles:
 
 | | Measured Flux, Rice | Measured Flux, Hebrew | Scaled Flux, Rice | Scaled Flux, Hebrew |
 |---|---:|---:|---:|---:|
@@ -85,7 +81,7 @@ Evidence from outside the model bears on the share too. Flavodiiron-bearing phyt
 uv sync
 uv run pytest                              # reproduction tests, about a minute
 uv run python -m o2box.steps               # change-by-change comparison, about 30 s
-uv run python -m o2box.uncertainty 200 second_round   # uncertainty sweep, under a minute
+uv run python -m o2box.uncertainty 200 corrected   # uncertainty sweep, under a minute
 uv run python -m o2box.figures
 uv run python -m o2box.schematic
 ```
@@ -94,4 +90,4 @@ The legacy scripts need the pandas 1.x of their era and run in their own environ
 
 ## Credits
 
-Model and thesis by David A. Valerio. The 2026 rebuild, tests and update were written by Claude Opus 5.5 (Anthropic) under his direction; the plan was reviewed by Claude Fable 5.2, GPT 6.2 Astra and Gemini Carbon, and the literature review was run by Claude Opus 5.5 and GPT 6.2 Sol. The rebuild was reviewed by GPT 6.2 Astra and Gemini 4 Carbon, with sensitivity runs by Claude Fable 5.2 and a citation check by Claude Opus 5.5; the second round of corrections was written by Claude Opus 5.6 and reviewed by GPT 6.3 Astra.
+Model and thesis by David A. Valerio. The 2026 rebuild, tests, and corrections were written by Claude Opus 5.5 and Claude Opus 5.6 (Anthropic) under his direction, with sensitivity runs by Claude Fable 5.2. The plan, model, and code were reviewed by Claude Fable 5.2, GPT 6.2 Astra, GPT 6.3 Astra, and Gemini 4 Carbon; the literature review and citation check were run by Claude Opus 5.5 and GPT 6.2 Sol.
