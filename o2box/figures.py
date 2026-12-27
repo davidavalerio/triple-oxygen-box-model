@@ -150,12 +150,36 @@ def steps():
     plt.close(fig)
 
 
+def second_round():
+    d = json.loads((OUT / "steps.json").read_text())
+    f = np.array(d["f"])
+    keep = [("bio_flux_literal", "-", "First Round"), ("r2_source_water", "--", "Second Round, Today's Flux"),
+            ("r2_scaled_flux", ":", "Second Round, Flux Scaled to 267 ppm CO$_2$")]
+    band = {"RU": (-0.442, -0.422), "HU": (-0.507, -0.453)}
+    fig, axes = plt.subplots(1, 2, figsize=(9, 4.2), sharey=True)
+    for ax, fr in zip(axes, ("RU", "HU")):
+        ax.axhspan(*band[fr], color=GRID, zorder=0)
+        ax.annotate("Air", (95, sum(band[fr]) / 2), xytext=(-4, 0), textcoords="offset points",
+                    ha="right", va="center", fontsize=8, color=INK2)
+        for sid, ls, lab in keep:
+            s = next(s for s in d["steps"] if s["id"] == sid)
+            ax.plot(f * 100, s[fr], color=COL[fr], ls=ls, label=lab)
+        ax.set(xlabel="Mehler-Like Uptake, % of Marine Gross O$_2$ Production", xlim=(0, 95),
+               ylim=(-0.62, -0.30))
+        ax.set_title(f"{NAME[fr]} Frame", loc="left", fontsize=11)
+        ax.legend(loc="lower left", fontsize=8)
+    axes[0].set_ylabel(D17)
+    fig.savefig(OUT / "second_round.png")
+    plt.close(fig)
+
+
 def main():
     OUT.mkdir(exist_ok=True)
     for fn in (fig6, fig7, fig8, fig9, fig10):
         fn()
     if (OUT / "steps.json").exists():
         steps()
+        second_round()
 
 
 if __name__ == "__main__":

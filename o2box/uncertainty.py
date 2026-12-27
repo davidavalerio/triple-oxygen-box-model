@@ -8,7 +8,18 @@ formulation every point holds the measured d18O of air and the sampled
 stratospheric flux. A draw that never meets air is classed "below throughout"
 or "above throughout"; whether the curve starts below air is recorded apart.
 
-Usage: uv run python -m o2box.uncertainty [draws] [thesis|updated]
+The variants "2021", "pinned" and "literal" are the first round; "2021" is the
+thesis's own formulation, so it uses the drawn thetas and budget but not the
+drawn 18-epsilons or flux. The inputs "second_round" run update.SECOND_ROUND, at
+today's stratospheric flux and at that flux scaled to the model's CO2, and also
+draw the source water, humidity and land production. Held fixed throughout: the
+marine photosynthetic enrichment, 14C production, the CO2-water exponent, the
+d18O of air, and the chemistry apart from the transport factor.
+
+Percentiles of f count only draws that meet air; the shares beside them say how
+many do.
+
+Usage: uv run python -m o2box.uncertainty [draws] [thesis|updated|second_round]
 (writes outputs/uncertainty-<inputs>.json)
 """
 from __future__ import annotations
@@ -24,7 +35,8 @@ import numpy as np
 from . import thesis
 from .budget import BudgetInputs, budget, global_fractions, global_theta
 from .model import run
-from .update import CalibrationError, Inputs, corrected_chemistry, run_corrected
+from .update import (FLUX_MODERN, FLUX_SCALED, SECOND_ROUND, CalibrationError, Inputs,
+                     corrected_chemistry, run_corrected, theta_transpiration)
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 F = np.round(np.arange(0, 0.951, 0.095), 3)
@@ -59,7 +71,16 @@ UPDATED["eps"] = dict(CENTRAL["eps"], DOC=9.0)
 UPDATED["eps_sd"] = dict(CENTRAL["eps_sd"], DOC=1.0)
 UPDATED["air"] = {"RU": (-0.432, 0.010), "HU": ("uniform", -0.507, -0.453)}
 UPDATED["f_doc"] = (0.0, 0.03)
-INPUT_SETS = {"thesis": CENTRAL, "updated": UPDATED}
+# Second round: the net flux spans Boering et al. (2004) to Adnew et al. (2025)
+# plus its uncertainty; precipitation and its 17O excess span the values in use
+# (Farquhar et al. 1993; Luz and Barkan 2010; Blunier et al. 2012); humidity runs
+# from Blunier et al.'s 57 % to the thesis's 80 %; land production from 10 % below
+# the thesis's value to the low end of recent estimates.
+SECOND = dict(UPDATED, flux=(3.6e15, 4.4e15), d18_precip=(-9.0, -6.0), xs=(0.0, 0.045),
+              humidity=(0.57, 0.80), fc_t=(8.5e15, 11.0e15))
+INPUT_SETS = {"thesis": CENTRAL, "updated": UPDATED, "second_round": SECOND}
+VARIANTS = {"second_round": ("todays flux", "scaled flux")}
+FIRST_ROUND = ("2021", "pinned", "literal")
 
 
 def _air(rng, spec):
@@ -81,9 +102,25 @@ def draw(rng, c=CENTRAL):
     eps = {k: max(1.0, v + rng.normal(0, c["eps_sd"][k])) for k, v in c["eps"].items()}
     b = BudgetInputs(f_mrt=rng.uniform(*c["f_mrt"]), aox_share=rng.uniform(*c["aox_share"]),
                      c14_gop=rng.uniform(*c["c14_gop"]), f_doc=rng.uniform(*c["f_doc"]))
-    return {"theta": {"RU": ru, "HU": hu}, "eps": eps, "budget": b,
-            "air": {fr: _air(rng, c["air"][fr]) for fr in ("RU", "HU")},
-            "flux": rng.uniform(*c["flux"])}
+    d = {"theta": {"RU": ru, "HU": hu}, "eps": eps, "budget": b,
+         "air": {fr: _air(rng, c["air"][fr]) for fr in ("RU", "HU")},
+         "flux": rng.uniform(*c["flux"])}
+    if "humidity" in c:
+        d["budget"] = replace(b, photorespiration="c2", fc_t=rng.uniform(*c["fc_t"]))
+        d["source_water"] = (rng.uniform(*c["d18_precip"]), rng.uniform(*c["xs"]))
+        d["theta_transp"] = theta_transpiration(rng.uniform(*c["humidity"]))
+    return d
+
+
+def _inputs(d, variant):
+    """The corrected model's inputs for one draw."""
+    if "source_water" not in d:
+        return Inputs(theta=d["theta"], eps=d["eps"], budget=d["budget"], flux_target=d["flux"],
+                      dark_eps=variant)
+    scale = FLUX_SCALED / FLUX_MODERN if variant == "scaled flux" else 1.0
+    return replace(SECOND_ROUND, theta=d["theta"], eps=d["eps"], budget=d["budget"],
+                   flux_target=d["flux"] * scale, source_water=d["source_water"],
+                   theta_transp=d["theta_transp"])
 
 
 def _value(d, frame, variant, chem, f):
@@ -92,9 +129,8 @@ def _value(d, frame, variant, chem, f):
     if variant == "2021":  # the thesis's formulation and chemistry, budget as stated
         th = global_theta(global_fractions(budget(f, d["budget"], "of_total")), d["theta"][frame])
         return run(thesis.params(th))["D17_O2t"]
-    inp = Inputs(theta=d["theta"], eps=d["eps"], budget=d["budget"], dark_eps=variant)
     try:
-        return run_corrected(f, frame, chem, inp, flux_target=d["flux"])["D17_O2t"]
+        return run_corrected(f, frame, chem, _inputs(d, variant))["D17_O2t"]
     except CalibrationError:
         return float("nan")
 
@@ -122,10 +158,9 @@ def _solve(args):
                     lo, glo = mid, gm
             f = (lo + hi) / 2
             if variant != "2021":  # the leaf water the calibration needed there
-                inp = Inputs(theta=d["theta"], eps=d["eps"], budget=d["budget"], dark_eps=variant)
                 try:
-                    res["leaf_water_permil"] = run_corrected(f, frame, chem, inp,
-                                                             flux_target=d["flux"])["leaf_water_permil"]
+                    res["leaf_water_permil"] = run_corrected(f, frame, chem,
+                                                             _inputs(d, variant))["leaf_water_permil"]
                 except CalibrationError:
                     res.update(cls="calibration fails at crossing", f=None)
                     return res
@@ -140,12 +175,12 @@ CLASSES = ("met", "below throughout", "above throughout", "calibration fails at 
 
 
 def main(n=200, inputs="thesis", seed=2021):
-    chem = corrected_chemistry(thesis.params(thesis.THETA_TABLE3), "flux")
+    chem = corrected_chemistry(thesis.params(thesis.THETA_TABLE3), "flux", truncation=inputs == "second_round")
     rng = np.random.default_rng(seed)
     draws = [draw(rng, INPUT_SETS[inputs]) for _ in range(n)]
     out = {"f": F.tolist(), "n": n, "inputs": inputs, "variants": {}}
     with ProcessPoolExecutor() as ex:
-        for variant in ("2021", "pinned", "literal"):
+        for variant in VARIANTS.get(inputs, FIRST_ROUND):
             jobs = [(d, fr, variant, chem) for d in draws for fr in ("RU", "HU")]
             sols = list(ex.map(_solve, jobs, chunksize=1))
             res = [{"RU": sols[2 * i], "HU": sols[2 * i + 1]} for i in range(n)]
@@ -154,6 +189,12 @@ def main(n=200, inputs="thesis", seed=2021):
                 cls = [r[fr]["cls"] for r in res]
                 fs = [r[fr]["f"] for r in res if r[fr]["cls"] == "met"]
                 summary[fr] = {k: cls.count(k) / n for k in CLASSES}
+                summary[fr]["D17_at_zero_percentiles_5_50_95"] = np.percentile(
+                    [r[fr]["curve"][0] for r in res], [5, 50, 95]).tolist()
+                summary[fr]["gap_to_air_at_zero_percentiles_5_50_95"] = np.percentile(
+                    [r[fr]["curve"][0] - d["air"][fr] for r, d in zip(res, draws)], [5, 50, 95]).tolist()
+                summary[fr]["draws_with_uncalibrated_points"] = sum(
+                    not np.all(np.isfinite(r[fr]["curve"])) for r in res) / n
                 summary[fr]["starts_below_air"] = sum(r[fr]["starts_below"] for r in res) / n
                 if fs:
                     summary[fr]["f_met_percentiles_5_50_95"] = np.percentile(fs, [5, 50, 95]).tolist()
