@@ -27,7 +27,7 @@ The uncertainty analysis draws its inputs from a random generator started at 202
 
 ## What Cannot Be Reproduced From This Repository Alone
 
-**The comparison with the Fortran of Young et al. (2014).** That code is its authors' and is not distributed here. Without it, the report lists the comparison and one test as not attempted, and the results in `young2014/` stand as saved. A reader who has the code can include it, with gfortran installed:
+**The comparison with the Fortran of Young et al. (2014).** That code is its authors' and is not distributed here; to get it, ask Edward D. Young (UCLA), the corresponding author of [the paper](https://www.sciencedirect.com/science/article/abs/pii/S0016703714001914). Without it, the report lists the comparison and one test as not attempted, and the results in `young2014/` stand as saved. A reader who has the code can include it, with gfortran installed:
 
 ```
 YOUNG_2014_DIR=<folder> uv run reproduce.py
