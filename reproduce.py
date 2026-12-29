@@ -88,7 +88,7 @@ def tolerance(path):
 
 
 def differences(old, new, path=""):
-    """(path, difference, allowed) for every number, and for anything else that is not the same."""
+    """(path, difference, allowed, share of the value) for every number, and for anything else that is not the same."""
     number = (int, float)
     if isinstance(old, dict) and isinstance(new, dict) and set(old) == set(new):
         for k in old:
@@ -99,9 +99,9 @@ def differences(old, new, path=""):
     elif isinstance(old, number) and isinstance(new, number):
         d = abs(old - new)
         ok = d <= tolerance(path) or d <= RELATIVE * abs(old) or (old != old and new != new)
-        yield path, d, ok
+        yield path, d, ok, d / abs(old) if old else 0.0
     else:
-        yield path, None, old == new
+        yield path, None, old == new, None
 
 
 def compare(name, new_root):
@@ -128,14 +128,18 @@ def compare(name, new_root):
     else:
         a, b = ([float(x) for x in p.read_text().split()] for p in (old, new))
     found = list(differences(a, b, prefix))
-    bad = [f"{p or name} by {d:.2g}" if d is not None else (p or name) for p, d, ok in found if not ok]
+    bad = [f"{p or name} by {d:.2g}" if d is not None else (p or name) for p, d, ok, _ in found if not ok]
     if bad:
         return False, f"{len(bad)} of {len(found)} values differ: " + "; ".join(bad[:5])
-    moved = [(d, p) for p, d, _ in found if d and "difference" not in p]
+    moved = [(p, d, share) for p, d, _, share in found if d and "difference" not in p]
     if not moved:
         return True, "same values"
-    d, p = max(moved)
-    return True, f"{len(moved)} of {len(found)} values moved, by {d:.1g} at most (`{p.lstrip('/') or 'value'}`)"
+    most = []
+    if d := max((d for p, d, _ in moved if tolerance(p)), default=0):
+        most.append(f"{d:.1g}")
+    if share := max((share for p, _, share in moved if not tolerance(p)), default=0):
+        most.append(f"{share:.1g} of its value")
+    return True, f"{len(moved)} of {len(found)} values moved, by at most {' or, for fluxes and fractions, '.join(most)}"
 
 
 def checked(name, new_root):
@@ -166,6 +170,7 @@ def main():
             shutil.copy2(ROOT / f, work / f)
     (work / "legacy-outputs").mkdir()
     env = {"HOME": str(top / "home"), "PATH": "/usr/bin:/bin", "LANG": "C.UTF-8",
+           "OPENBLAS_NUM_THREADS": "1",  # the sweeps already use every core
            "UV_CACHE_DIR": str(top / "cache"), "UV_PYTHON_INSTALL_DIR": str(top / "python"),
            "UV_PYTHON_PREFERENCE": "only-managed", "REPORTED_OUTPUTS": str(ROOT / "outputs"), "MPLCONFIGDIR": str(top / "matplotlib")}
     (top / "home").mkdir()

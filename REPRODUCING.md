@@ -4,7 +4,7 @@
 uv run reproduce.py
 ```
 
-This needs a Mac or Linux computer, an internet connection, and [uv](https://docs.astral.sh/uv/) (tested with 0.12.18). uv fetches the right versions of Python and every package; nothing else has to be installed. It takes about 10 minutes on a 12-core machine.
+This needs a Mac or Linux computer, an internet connection, and [uv](https://docs.astral.sh/uv/) (tested with 0.12.18). uv fetches the right versions of Python and every package; nothing else has to be installed. It takes about 7 minutes on a 12-core Mac, and longer with fewer cores.
 
 The command copies the files of this repository into an empty temporary folder, leaves out every generated result, and runs everything there: the six 2021 scripts, the reading of points off the thesis figures, the change-by-change comparison, the three uncertainty analyses, the figures, and the tests. It then compares each regenerated file with the reported one and writes `reproduction-report.md`, which lists what agreed, what did not, and what was not attempted. The reported results are never overwritten, and the command stops at the start if one of them does not match its checksum in `reference/SHA256SUMS`.
 
