@@ -45,9 +45,10 @@ The model uses no external dataset. Its inputs are numbers from the thesis and t
 |---|---|---|---|
 | Respiration θ, Rice frame | 0.5196 | ± 0.001 | Mean of three argon-free measurements: [Ash et al. 2020](https://doi.org/10.1021/acsearthspacechem.9b00230); [Sutherland et al. 2022](https://doi.org/10.1093/pnasnexus/pgac233), two strains |
 | Mehler-like uptake ¹⁸ε, marine (‰) | 9.6 | ± 2 | [Helman et al. 2005](https://doi.org/10.1104/pp.105.063768) |
-| Mehler uptake ¹⁸ε, land (‰) | 10.8 | ± 2 | Helman et al. 2005 |
-| Photorespiration ¹⁸ε (‰) | 21.4 | ± 1 | 2 : 1 mean of Rubisco oxygenase and glycolate oxidase, as in the thesis |
-| Dark respiration ¹⁸ε (‰) | 19 (cytochrome), 27 (alternative oxidase) | ± 2, ± 3 | Literature values; the particular source was not recorded |
+| Mehler uptake ¹⁸ε, land (‰) | 10.8 | ± 2 | Helman et al. 2005, pea |
+| Photorespiration ¹⁸ε (‰) | 21.4 | ± 1 | 2 : 1 mean of Rubisco oxygenase (21.3) and glycolate oxidase (21.5), Helman et al. 2005, as in the thesis |
+| Dark respiration ¹⁸ε, cytochrome oxidase (‰) | 19 | ± 2 | Within the 17.1–19.4 of [Guy et al. 1989](https://doi.org/10.1007/bf00392616) and the 17.1–19.5 Helman et al. 2005 measured in cyanobacteria and lake bacteria |
+| Dark respiration ¹⁸ε, alternative oxidase (‰) | 27 | ± 3 | Near the middle of the published range: 23.5–25.5 (Guy et al. 1989), 27.1–27.9 in duckweed ([Angert et al. 2003](https://doi.org/10.1029/2002GB001933)), and 26.9 in etiolated to 32.1 in green soybean cotyledons ([Ribas-Carbo et al. 2000](https://doi.org/10.1046/j.1365-3040.2000.00607.x)) |
 | Photo-oxidation of dissolved organic carbon | θ 0.4993, ¹⁸ε 9 ‰, none | ± 0.0026, ± 1, 0–3 % of marine uptake | Sutherland et al. 2022; share from [Andrews et al. 2000](https://doi.org/10.4319/lo.2000.45.2.0267) |
 | Air, Rice frame (‰) | −0.432 | ± 0.010 | [Fischer et al. 2021](https://doi.org/10.1029/2020PA004159) |
 | Air, Hebrew frame (‰) | −0.507 | −0.507 to −0.453 | That laboratory's 2005 and 2011 values, on the scale of [Sharp and Wostbrock 2021](https://doi.org/10.2138/rmg.2021.86.05) |
@@ -59,9 +60,10 @@ The model uses no external dataset. Its inputs are numbers from the thesis and t
 | Precipitation ¹⁷O excess (‰) | 0.033 | 0–0.045 | Luz and Barkan 2010 |
 | Humidity at the leaf | 65 % | 57–80 % | Farquhar et al. 1993; Blunier et al. 2012; the thesis |
 | Transpiration exponent | 0.522 − 0.008 × humidity | With humidity | Landais et al. 2006 |
+| Marine ¹⁴C production over gross O₂ production | 0.37 | 0.30–0.45 | [Juranek and Quay 2013](https://doi.org/10.1146/annurev-marine-121211-172430), who give 2.7 mol O₂ per mol C from the 24-hour incubations compiled by Marra (2002); range chosen here |
 | Land production (mol C yr⁻¹) | 9.4 × 10¹⁵ | 8.5–11 × 10¹⁵ | The thesis; range chosen here |
 
-`o2box/uncertainty.py` holds every range, those of the thesis's own inputs included. A ± is one standard deviation of a normal distribution; a range is drawn evenly.
+`o2box/uncertainty.py` holds every range, those of the thesis's own inputs included. A ± is one standard deviation of a normal distribution; a range is drawn evenly. Where a source gives a smaller error than the spread drawn, the wider spread was chosen here.
 
 ## What a Successful Run Shows
 
