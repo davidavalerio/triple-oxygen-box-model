@@ -100,9 +100,9 @@ def test_matches_near_final_script():
 def test_stratosphere_matches_young_fortran():
     """With Young et al.'s own rate constants, the stratospheric equations give the
     same derivatives as the Fortran's ODES1 at the state in young2014/state.txt.
-    Needs Young et al.'s input file, which young2014/compare.py copies from Drive."""
+    Needs Young et al.'s input file, which young2014/compare.py copies here."""
     if not (ROOT / "young2014" / "doleboxIDLinput.dat").exists():
-        pytest.skip("run young2014/compare.py first (copies Young et al.'s input from Drive)")
+        pytest.skip("needs the input file of Young et al. (2014), which is not distributed here")
     vals = [float(l.split()[0].replace("D", "E"))
             for l in (ROOT / "young2014" / "doleboxIDLinput.dat").read_text().splitlines() if l.strip()]
     K = np.zeros(56)

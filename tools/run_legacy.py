@@ -11,7 +11,7 @@ Excel export is skipped and figures are saved into legacy-outputs/.
 The scripts date from 2019-2021 and need the pandas 1.x behaviour of that era,
 so they run in their own environment (tools/legacy-requirements.txt, Python 3.11):
 
-  uv run --no-project --python 3.11 --with-requirements tools/legacy-requirements.txt \
+  uv run --no-project --python 3.11.16 --with-requirements tools/legacy-requirements.txt \
       python tools/run_legacy.py <script.py> [label]
 """
 import json

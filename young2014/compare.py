@@ -1,10 +1,10 @@
 """Run the repo's Python port of Young et al. (2014) in Young's own configuration
 and compare it with the original Fortran.
 
-The Fortran (doleboxcoO1D_IDL.f) and its input file (doleboxIDLinput.dat) are
-Young et al.'s, kept in the thesis research files in David's Drive and not in
-this repository; this script copies them here (untracked) from YOUNG_DIR. It is
-compiled and run with its own input: 20,000 years, alpha MIF 1.09, respiration
+The Fortran (doleboxcoO1D_IDL.f) and its input file (Input-Files/doleboxIDLinput.dat)
+are Young et al.'s and are not in this repository; this script copies them here
+(untracked) from the folder named by YOUNG_2014_DIR, and says so if they are not
+the versions used for the saved results. The Fortran is compiled and run with its own input: 20,000 years, alpha MIF 1.09, respiration
 exponent 0.528, respiration alpha 0.9770279689. One line is removed from the copy
 so that a current compiler can run it: a stray `write(17,475) rxnrate(i)` that
 writes a real number with an integer format (outside the reporting loop; it
@@ -17,13 +17,16 @@ respiration exponent (0.520 -> 0.528), the respiration alpha (1/1.00525/1.0182
 last report). It also carries one transcription error, corrected here: K9, O3
 photolysis to O2 + O, entered as 1000 per year where the Fortran has 10,000.
 
-Run in the legacy environment:
-  uv run --no-project --python 3.11 --with-requirements tools/legacy-requirements.txt \
+Needs gfortran. Run in the legacy environment:
+  YOUNG_2014_DIR=<folder> uv run --no-project --python 3.11.16 --with-requirements tools/legacy-requirements.txt \
       python young2014/compare.py
 """
+import hashlib
 import json
+import os
 import pathlib
 import subprocess
+import sys
 
 import numpy as np
 
@@ -31,8 +34,14 @@ HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parent
 PORT = ROOT / "legacy/Model-Implementations/Young-2014-Python-Implementation/Young-2014-Python-Model-Implementation.py"
 
-YOUNG_DIR = pathlib.Path.home() / ("Library/CloudStorage/GoogleDrive-david.a.valerio@gmail.com/My Drive/"
-                                   "5-Education/3-Rice/3-Research/Young2014/Young et al. 2014 Model Code")
+if not os.environ.get("YOUNG_2014_DIR"):
+    sys.exit("Set YOUNG_2014_DIR to the folder holding Young et al.'s doleboxcoO1D_IDL.f and Input-Files/")
+YOUNG_DIR = pathlib.Path(os.environ["YOUNG_2014_DIR"])
+for name, digest in (
+        ("doleboxcoO1D_IDL.f", "0c7ca7646b5c4d24b95e94d1e3b90b2cf01e7a894b7b96210bdd7c88bbd2924f"),
+        ("Input-Files/doleboxIDLinput.dat", "758b648e42073a705aadbf740316ed29d11b0d545f032d532a4d2161f7869383")):
+    if hashlib.sha256((YOUNG_DIR / name).read_bytes()).hexdigest() != digest:
+        print(f"{name} is not the version the saved results were made with")
 src_f = (YOUNG_DIR / "doleboxcoO1D_IDL.f").read_text().splitlines()
 stray = [i for i, l in enumerate(src_f) if l.strip() == "write(17,475) rxnrate(i)"]
 assert len(stray) == 1

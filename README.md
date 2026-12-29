@@ -86,7 +86,24 @@ uv run python -m o2box.figures
 uv run python -m o2box.schematic
 ```
 
-The legacy scripts need the pandas 1.x of their era and run in their own environment (`tools/run_legacy.py` has the command).
+The sweeps with `updated` or `thesis` in place of `corrected` take about two minutes each. The legacy scripts need the pandas 1.x of their era and run in their own environment (`tools/run_legacy.py` has the command).
+
+To reproduce everything reported here from a clean copy, and compare it with what is reported:
+
+```
+uv run reproduce.py
+```
+
+[REPRODUCING.md](REPRODUCING.md) says what it checks, how closely, where the inputs come from, and what cannot be reproduced from this repository alone.
+
+## License
+
+- **Code:** MIT, in [LICENSE](LICENSE).
+- **Text, figures, and results** (this README, `REPRODUCING.md`, `outputs/`, `legacy-outputs/`, and the data files in `reference/`): [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), credited to David A. Valerio.
+- **The thesis** (`thesis.pdf`, `reference/thesis-figures/`): copyright David A. Valerio, all rights reserved.
+- **`legacy/Model-Implementations/Young-2014-Python-Implementation/`** is a Python version of the Fortran of Young et al. (2014) and is not covered by the licenses above.
+
+[CITATION.cff](CITATION.cff) has the citation.
 
 ## Credits
 
