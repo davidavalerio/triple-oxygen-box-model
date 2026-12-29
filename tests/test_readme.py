@@ -1,14 +1,17 @@
 """The README's result tables against outputs/: every number printed there must be the
-stored one, rounded."""
+stored one, rounded. reproduce.py points REPORTED_OUTPUTS at the reported results, so that
+a regenerated value within its tolerance is not also held to the README's rounding."""
 import json
+import os
 import pathlib
 import re
 
 import pytest
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-STEPS = json.loads((ROOT / "outputs" / "steps.json").read_text())
-SWEEP = json.loads((ROOT / "outputs" / "uncertainty-corrected.json").read_text())["variants"]
+OUT = pathlib.Path(os.environ.get("REPORTED_OUTPUTS", ROOT / "outputs"))
+STEPS = json.loads((OUT / "steps.json").read_text())
+SWEEP = json.loads((OUT / "uncertainty-corrected.json").read_text())["variants"]
 # The results table's rows, by how each label starts.
 ROWS = {"Rebuilt with Figure 9": "printed", "Marine production as": "stated", "1, 2:": "chem_flux",
         "7:": "bio_flux_literal", "9:": "production", "4, 5:": "net_flux", "8:": "photorespiration",

@@ -41,7 +41,7 @@ for name, digest in (
         ("doleboxcoO1D_IDL.f", "0c7ca7646b5c4d24b95e94d1e3b90b2cf01e7a894b7b96210bdd7c88bbd2924f"),
         ("Input-Files/doleboxIDLinput.dat", "758b648e42073a705aadbf740316ed29d11b0d545f032d532a4d2161f7869383")):
     if hashlib.sha256((YOUNG_DIR / name).read_bytes()).hexdigest() != digest:
-        print(f"{name} is not the version the saved results were made with")
+        print(f"WARNING: {name} is not the version the saved results were made with")
 src_f = (YOUNG_DIR / "doleboxcoO1D_IDL.f").read_text().splitlines()
 stray = [i for i, l in enumerate(src_f) if l.strip() == "write(17,475) rxnrate(i)"]
 assert len(stray) == 1

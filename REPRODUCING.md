@@ -15,8 +15,10 @@ The command copies the files of this repository into an empty temporary folder, 
 | Isotope compositions (‰) | 0.00005 | A tenth of the rounding of the README's third decimal |
 | Mehler-like shares | 0.002 | Shares are found by repeated halving, whose last step is 0.0008 or 0.0015, so a difference in the fifteenth digit can move one by a step |
 | Leaf water at such a share (‰) | 0.02 | It moves with the share |
-| Any number | 1 part in 1,000,000 | For fluxes and other large numbers; near the solver's own tolerance |
+| Everything else (fluxes, mole fractions, rates) | 1 part in 1,000,000 | Near the solver's own tolerance |
+| The 2021 scripts' percent differences from a target | 0.02 | What the first line allows, on the smallest target |
 | Fortran comparison (‰) | 0.00001 | The Fortran prints seven digits |
+| Relative difference between the two sets of equations | 0.00000001 | The agreement the tests require |
 | Figures | 1 % of pixels visibly different | Computers smooth the edges of lines and letters differently |
 
 Classes and counts (whether a draw meets air, for example) must be the same. The tests check the rebuilt model against the thesis with their own tolerances, recorded number by number in `reference/thesis.json`, and check every number in the README's result tables against `outputs/`. Numbers in the README's sentences are not checked automatically.
