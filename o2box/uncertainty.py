@@ -53,8 +53,7 @@ CENTRAL = {
 }
 
 
-# Updated from the literature review (the results page's companion page,
-# "Post-2021 Inputs for the Thesis Model", has the sources):
+# Updated from the literature since 2021 (sources in REPRODUCING.md):
 # Rice-frame respiration theta is the mean of the three Ar-free measurements of
 # marine and lake respiration (Ash et al. 2020; Sutherland et al. 2022, two
 # strains); Rice-frame air is the Ar-free consensus (Fischer et al. 2021); the

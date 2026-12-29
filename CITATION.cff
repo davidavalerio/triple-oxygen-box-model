@@ -1,0 +1,43 @@
+cff-version: 1.2.0
+message: If you use this model, please cite it and the thesis it comes from.
+title: Triple-Oxygen Box Model
+abstract: >-
+  Box model of the triple-oxygen-isotope composition of atmospheric O2, from
+  Valerio's 2021 Rice University M.S. thesis, reproduced and corrected.
+type: software
+version: 1.0.0
+license: MIT
+repository-code: https://github.com/davidavalerio/triple-oxygen-box-model
+authors:
+  - family-names: Valerio
+    given-names: David A.
+keywords:
+  - triple oxygen isotopes
+  - box model
+  - atmospheric oxygen
+  - Mehler reaction
+references:
+  - type: thesis
+    thesis-type: M.S. thesis
+    title: Large contribution of light-dependent oxygen uptake to global O2 cycling
+    authors:
+      - family-names: Valerio
+        given-names: David A.
+    institution:
+      name: Rice University
+    year: 2021
+    url: https://hdl.handle.net/1911/111345
+  - type: article
+    title: On the Δ17O budget of atmospheric O2
+    authors:
+      - family-names: Young
+        given-names: E. D.
+      - family-names: Yeung
+        given-names: L. Y.
+      - family-names: Kohl
+        given-names: I. E.
+    journal: Geochimica et Cosmochimica Acta
+    volume: 135
+    start: 102
+    end: 125
+    year: 2014
