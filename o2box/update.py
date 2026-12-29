@@ -49,11 +49,11 @@ class Inputs:
     })
     eps: dict = field(default_factory=lambda: {
         "PR": 21.4,      # 2:1 Rubisco oxygenase (21.3) and glycolate oxidase (21.5), thesis
-        "MRt": 10.8,     # Helman et al. 2005, spinach thylakoids (thesis section 5.3)
+        "MRt": 10.8,     # Helman et al. 2005, pea thylakoids (the thesis, section 5.3, says spinach)
         "MRm": 9.6,      # Helman et al. 2005, Synechocystis (thesis section 5.3)
         "DOC": 10.0,     # placeholder until a measured value is set
-        "COX": 19.0,     # literal variant only
-        "AOX": 27.0,     # literal variant only
+        "COX": 19.0,     # Guy et al. 1989 (17.1-19.4); Helman et al. 2005 (17.1-19.5); literal variant only
+        "AOX": 27.0,     # within Guy et al. 1989 to Ribas-Carbo et al. 2000 (23.5-32.1); literal variant only
     })
     aox_over_cox_eps: float = 27.0 / 19.0   # kept when dark respiration is scaled
     budget: BudgetInputs = BudgetInputs()   # DOC photo-oxidation share is budget.f_doc
